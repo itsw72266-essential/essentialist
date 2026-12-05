@@ -44,8 +44,9 @@ For Cloudflare Workers Builds, set the build command to
 `pnpm build:vinext` and the deploy command to `pnpm deploy:vinext`. The deploy
 script uses Wrangler with `--keep-vars`, preserving variables and secrets
 managed in the Cloudflare dashboard, and targets the existing
-`VINEXT_KV_CACHE` namespace. Do not use `cf deploy --force`; it can overwrite
-dashboard-managed configuration.
+`VINEXT_KV_CACHE` namespace. It temporarily moves the generated output while
+Wrangler runs, then restores it. Do not use `cf deploy --force`; it can
+overwrite dashboard-managed configuration.
 
 For a local deployment, authenticate with Cloudflare and run:
 

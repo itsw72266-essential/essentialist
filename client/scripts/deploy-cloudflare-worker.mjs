@@ -5,10 +5,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const buildOutputRoot = path.join(projectRoot, ".cloudflare", "output");
+const wranglerOutputRoot = path.join(projectRoot, ".cloudflare", "wrangler-output");
 const buildOutput = path.join(
-  projectRoot,
-  ".cloudflare",
-  "output",
+  buildOutputRoot,
   "v1",
   "workers",
   "default",
@@ -69,10 +69,25 @@ if (process.argv.includes("--dry-run")) {
   args.push("--dry-run");
 }
 
-const result = spawnSync(process.execPath, args, {
-  cwd: projectRoot,
-  stdio: "inherit",
-});
+if (fs.existsSync(wranglerOutputRoot)) {
+  throw new Error(`Temporary Wrangler output already exists: ${wranglerOutputRoot}`);
+}
+
+let result;
+fs.renameSync(buildOutputRoot, wranglerOutputRoot);
+try {
+  result = spawnSync(process.execPath, args, {
+    cwd: projectRoot,
+    stdio: "inherit",
+  });
+} finally {
+  if (fs.existsSync(buildOutputRoot)) {
+    throw new Error(
+      `Cannot restore Cloudflare Build Output because the path already exists: ${buildOutputRoot}`,
+    );
+  }
+  fs.renameSync(wranglerOutputRoot, buildOutputRoot);
+}
 
 if (result.error) {
   throw result.error;

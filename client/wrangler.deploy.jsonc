@@ -1,11 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "essentialist-makeup-store",
-  "main": ".cloudflare/output/v1/workers/default/bundle/index.js",
+  "main": ".cloudflare/wrangler-output/v1/workers/default/bundle/index.js",
   "compatibility_date": "2026-12-05",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
-    "directory": ".cloudflare/output/v1/workers/default/assets",
+    "directory": ".cloudflare/wrangler-output/v1/workers/default/assets",
     "binding": "ASSETS",
     "html_handling": "none",
     "not_found_handling": "none",
