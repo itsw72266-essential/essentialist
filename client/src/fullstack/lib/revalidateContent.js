@@ -13,7 +13,7 @@ function bust(tag) {
   try {
     revalidateTag(tag);
   } catch (error) {
-    console.error("revalidateTag failed:", tag, error);
+    console.error("revalidateTag failed:", tag, error?.stack || error?.message || String(error));
   }
 }
 

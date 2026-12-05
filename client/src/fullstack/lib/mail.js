@@ -86,7 +86,7 @@
 //       body,
 //     });
 //   } catch (error) {
-//     console.error("sendWhatsAppMessage: failed to send WhatsApp message", error);
+//     console.error("sendWhatsAppMessage: failed to send WhatsApp message", error?.stack || error?.message || String(error));
 //   }
 // }
 
@@ -590,7 +590,7 @@ async function sendWhatsAppMessage({ to, body }) {
       body,
     });
   } catch (error) {
-    console.error("sendWhatsAppMessage: failed to send WhatsApp message", error);
+    console.error("sendWhatsAppMessage: failed to send WhatsApp message", error?.stack || error?.message || String(error));
   }
 }
 
@@ -801,7 +801,7 @@ async function resolveAddressObject(order) {
     try {
       addressObj = await AddressModel.findById(addressObj).lean();
     } catch (error) {
-      console.error("resolveAddressObject: failed to look up address by id", error);
+      console.error("resolveAddressObject: failed to look up address by id", error?.stack || error?.message || String(error));
       addressObj = null;
     }
   }
@@ -848,7 +848,7 @@ async function resolveCustomerContact(order, addressObj) {
         phone = phone ?? user.mobile ?? user.phone ?? null;
       }
     } catch (error) {
-      console.error("resolveCustomerContact: user lookup failed", error);
+      console.error("resolveCustomerContact: user lookup failed", error?.stack || error?.message || String(error));
     }
   }
 

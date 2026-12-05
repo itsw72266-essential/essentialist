@@ -190,7 +190,7 @@ export async function enforceRateLimit(kind, request) {
   try {
     return await limiter(request);
   } catch (error) {
-    console.error("[rateLimiterMemory] error:", error);
+    console.error("[rateLimiterMemory] error:", error?.stack || error?.message || String(error));
     return {
       status: 500,
       body: {

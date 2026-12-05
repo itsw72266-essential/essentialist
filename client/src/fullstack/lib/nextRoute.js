@@ -12,6 +12,13 @@ function jsonError(message, status = 500) {
   );
 }
 
+// Route errors (MongoDB driver errors especially) can carry non-plain
+// internals (sockets, timers, topology state) that crash the Workers
+// console/log-shipping pipeline with a DataCloneError if logged raw.
+function logRouteError(label, e) {
+  console.error(label, e?.stack || e?.message || String(e));
+}
+
 /** @param {(req: object, res: object) => Promise<void>} handler */
 export function asPublicPost(handler, routeOpts = {}) {
   return async (request) => {
@@ -19,7 +26,7 @@ export function asPublicPost(handler, routeOpts = {}) {
       const result = await invokeController(handler, request, routeOpts);
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -31,7 +38,7 @@ export function asPublicGet(handler) {
       const result = await invokeController(handler, request, { body: {} });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -48,7 +55,7 @@ export function asPublicGetWithParams(handler, routeOpts = {}) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -67,7 +74,7 @@ export function asAuthPost(handler, routeOpts = {}) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -86,7 +93,7 @@ export function asAuthGet(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -104,7 +111,7 @@ export function asAuthPut(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -122,7 +129,7 @@ export function asAuthDelete(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -141,7 +148,7 @@ export function asAdminGet(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -159,7 +166,7 @@ export function asAdminPost(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -177,7 +184,7 @@ export function asAdminPut(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -195,7 +202,7 @@ export function asAdminDelete(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -215,7 +222,7 @@ export function asAdminPutWithParams(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -235,7 +242,7 @@ export function asAdminDeleteWithParams(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -255,7 +262,7 @@ export function asAdminPatchWithParams(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -277,7 +284,7 @@ export function asAuthGetWithParams(handler, routeOpts = {}) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -298,7 +305,7 @@ export function asAuthPostWithParams(handler, routeOpts = {}) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -318,7 +325,7 @@ export function asAuthDeleteWithParams(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -334,7 +341,7 @@ export function asOptionalAuthGet(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -352,7 +359,7 @@ export function asOptionalAuthGetWithParams(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -365,7 +372,7 @@ export function asOptionalAuthPost(handler) {
       const result = await invokeController(handler, request, { userId });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -382,7 +389,7 @@ export function asOptionalAuthDeleteWithParams(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -401,7 +408,7 @@ export function asAdminPrivilegeGet(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -419,7 +426,7 @@ export function asAdminPrivilegePost(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -439,7 +446,7 @@ export function asAdminPrivilegePutWithParams(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
@@ -459,7 +466,7 @@ export function asAdminPrivilegeDeleteWithParams(handler) {
       });
       return NextResponse.json(result.body, { status: result.status });
     } catch (e) {
-      console.error(handler.name || "handler", e);
+      logRouteError(handler.name || "handler", e);
       return jsonError(e?.message || "Server error");
     }
   };
