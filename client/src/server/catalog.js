@@ -56,7 +56,7 @@ export const getCategories = cache(async () => {
 
   try {
     const response = await callSummaryApi(SummaryApi.getCategory, {
-      cache: 'force-cache',
+      cache: 'no-store',
       next: { tags: ['categories'] },
       timeout: 12_000,
     })
@@ -80,7 +80,7 @@ export const getSubCategories = cache(async () => {
   try {
     const response = await callSummaryApi(SummaryApi.getSubCategory, {
       payload: {},
-      cache: 'force-cache',
+      cache: 'no-store',
       next: { tags: ['subcategories'] },
       timeout: 12_000,
     })
@@ -111,7 +111,7 @@ export const getProductsByCategoryId = cache(async (categoryId) => {
   try {
     const response = await callSummaryApi(SummaryApi.getProductByCategory, {
       payload: { id: categoryId },
-      cache: 'force-cache',
+      cache: 'no-store',
       next: { tags: [`products-${categoryId}`] },
       timeout: 12_000,
     })

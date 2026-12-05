@@ -46,7 +46,7 @@ export default async function OffersPage() {
       onlyActive: true,
       filters: { discount: { min: 1, max: 49 } },
     },
-    cache: "force-cache",
+    cache: "no-store",
   });
 
   const products = res?.data?.products || res?.data?.items || res?.data || res?.products || [];

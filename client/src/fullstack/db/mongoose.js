@@ -11,7 +11,8 @@ globalForMongoose._essentialistMongoose = cache;
 
 const mongoOptions = {
   autoIndex: process.env.NODE_ENV !== "production",
-  serverSelectionTimeoutMS: 30_000,
+  serverSelectionTimeoutMS: 5_000,
+  connectTimeoutMS: 5_000,
   socketTimeoutMS: 45_000,
   family: 4,
 };
@@ -26,7 +27,13 @@ export async function connectMongo() {
   }
   if (cache.conn) return cache.conn;
   if (!cache.promise) {
-    cache.promise = mongoose.connect(uri, mongoOptions).then(() => mongoose);
+    cache.promise = mongoose
+      .connect(uri, mongoOptions)
+      .then(() => mongoose)
+      .catch((error) => {
+        cache.promise = null;
+        throw error;
+      });
   }
   cache.conn = await cache.promise;
   return cache.conn;

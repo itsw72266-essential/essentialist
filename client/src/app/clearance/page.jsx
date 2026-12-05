@@ -46,7 +46,7 @@ export default async function ClearancePage() {
       onlyActive: true,
       filters: { discount: { min: 50 } },
     },
-    cache: "force-cache",
+    cache: "no-store",
   });
 
   const products = res?.data?.products || res?.data?.items || res?.data || res?.products || [];

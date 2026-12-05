@@ -251,13 +251,12 @@ async function loadProducts() {
     projection: LIST_PROJECTION,
   };
 
-  // force-cache so these POST fetches are valid inside the "use cache" page body
-  // (the default 'no-store' is rejected there). TTL is governed by cacheLife().
+  // The page output is cached by cacheLife(); Worker fetch only accepts no-store.
   const [allRes, newRes, hotRes] = await Promise.allSettled([
     apiFetch(SummaryApi.getProduct.url, {
       method: "POST",
       body: basePayload,
-      cache: "force-cache",
+      cache: "no-store",
     }),
     apiFetch(SummaryApi.getProduct.url, {
       method: "POST",
@@ -266,7 +265,7 @@ async function loadProducts() {
         limit: SECTION_PAGE_SIZE,
         filters: { newWithinDays: NEW_WITHIN_DAYS },
       },
-      cache: "force-cache",
+      cache: "no-store",
     }),
     apiFetch(SummaryApi.getProduct.url, {
       method: "POST",
@@ -275,7 +274,7 @@ async function loadProducts() {
         limit: SECTION_PAGE_SIZE,
         filters: { isHot: true },
       },
-      cache: "force-cache",
+      cache: "no-store",
     }),
   ]);
 
