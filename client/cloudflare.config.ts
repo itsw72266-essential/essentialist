@@ -2,7 +2,7 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
-    name: "essentialist",
+    name: "essentialist-makeup-store",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-05",
     compatibilityFlags: ["nodejs_compat"],

@@ -53,7 +53,7 @@ Next.js data caching.
 
 The first deployment creates a `workers.dev` URL. Configure the app's runtime
 variables in the Cloudflare dashboard under **Workers & Pages >
-essentialist > Settings > Variables and Secrets**. Store sensitive
+essentialist-makeup-store > Settings > Variables and Secrets**. Store sensitive
 values as secrets, not in source control; `.env.local` is only for local
 development. Provide `NEXT_PUBLIC_*` values in the deployment build environment
 as they are embedded into the client bundle.
