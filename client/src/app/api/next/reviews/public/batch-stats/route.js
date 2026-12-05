@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 
+import { connectMongo } from "@/fullstack/db/mongoose.js";
 import ReviewModel from "@/fullstack/models/review.model.js";
 
 const MAX_IDS = 50;
@@ -42,6 +43,8 @@ export async function POST(request) {
   }
 
   const oids = sanitized.map((id) => new mongoose.Types.ObjectId(id));
+
+  await connectMongo();
 
   const rows = await ReviewModel.aggregate([
     {
