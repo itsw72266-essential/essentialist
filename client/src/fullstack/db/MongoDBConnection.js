@@ -24,7 +24,7 @@ export class MongoDBConnection extends DurableObject {
    */
   async invoke(handlerName, req) {
     await connectMongo();
-    const handler = getRegisteredController(handlerName);
+    const handler = await getRegisteredController(handlerName);
 
     let statusCode = 200;
     let bodyPayload = null;
