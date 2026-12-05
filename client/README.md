@@ -28,6 +28,50 @@ pnpm lint
 pnpm backfill:fr
 ```
 
+## Deploy to Cloudflare Workers
+
+This project uses vinext, Cloudflare's recommended Next.js-on-Workers path.
+The regular Next.js scripts remain available; use the vinext scripts to check
+the Cloudflare runtime:
+
+```bash
+pnpm dev:vinext
+pnpm build:vinext
+pnpm start:vinext
+```
+
+After signing in to Cloudflare, deploy the Worker:
+
+```bash
+pnpm exec cf auth login
+pnpm deploy:vinext
+```
+
+The Cloudflare `cf` CLI currently requires Node.js 22.23+, 24.22+, or 26.12+.
+
+The first deployment creates a `workers.dev` URL. Configure the app's runtime
+variables in the Cloudflare dashboard under **Workers & Pages >
+essentialist-makeup-store > Settings > Variables and Secrets**. Store sensitive
+values as secrets, not in source control; `.env.local` is only for local
+development. Provide `NEXT_PUBLIC_*` values in the deployment build environment
+as they are embedded into the client bundle.
+
+For a secret, you can also run `pnpm exec wrangler secret put SECRET_NAME` and
+enter its value when prompted.
+
+After confirming the deployed site works, add a custom domain from the Worker’s
+**Settings > Domains & Routes**. If Cloudflare asks to manage the domain’s DNS,
+follow the nameserver instructions in Cloudflare and update them at the domain
+registrar; you do not need to transfer the domain registration from Vercel.
+
+The compatibility check reports incomplete support for Next.js Cache Components,
+which this app uses. Treat the first deployment as a staging test and verify
+page caching, product images, authentication, and checkout before directing
+production traffic to it. Configure reachable production service URLs and
+credentials in Cloudflare for any external API or database services. The check
+does not validate the app's third-party SDKs or their network compatibility with
+Workers.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More
