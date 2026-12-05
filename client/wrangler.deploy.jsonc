@@ -17,6 +17,14 @@
       "id": "f3e851690a004136abd4724b262bf9d0"
     }
   ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "MONGO_CONNECTION", "class_name": "MongoDBConnection" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["MongoDBConnection"] }
+  ],
   "observability": {
     "enabled": true
   }

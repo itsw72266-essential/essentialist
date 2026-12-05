@@ -4,10 +4,48 @@
 
 import { parse as parseCookie } from "cookie";
 
+import { getCloudflareEnv } from "../db/cloudflareRuntime.js";
 import { connectMongo } from "../db/mongoose.js";
 import { findBlockingDuplicateOrder } from "./duplicateOrderCheck.js";
 import { getIdempotencyHeaderValue, tryAcquireIdempotencyKey } from "./idempotency.js";
 import { enforceRateLimit } from "./rateLimiterMemory.js";
+
+/**
+ * Runs the controller for the common case (no idempotency/duplicate-order
+ * guard — those still need their own direct DB connection ahead of the
+ * handler, see below, and aren't worth the added RPC complexity for the
+ * lower-traffic checkout path yet).
+ *
+ * In production this routes through the MongoDBConnection Durable Object,
+ * which holds the app's one real, long-lived MongoDB connection — a Worker
+ * isolate is torn down between requests, which the MongoDB driver's
+ * persistent background connection/heartbeat model can't survive. Local dev
+ * (no Cloudflare runtime) connects directly instead, same as a normal Node
+ * server, since there's no isolate teardown to worry about there.
+ */
+async function runHandler(handler, finalReq) {
+  const env = await getCloudflareEnv();
+  if (env) {
+    if (!env.MONGO_CONNECTION) {
+      throw new Error(
+        "MONGO_CONNECTION Durable Object binding is missing from the Worker env",
+      );
+    }
+    if (!handler.name) {
+      throw new Error(
+        "Controller must be a named function to route through the MongoDBConnection Durable Object",
+      );
+    }
+    const id = env.MONGO_CONNECTION.idFromName("primary");
+    const stub = env.MONGO_CONNECTION.get(id);
+    return stub.invoke(handler.name, finalReq);
+  }
+
+  await connectMongo();
+  const res = createExpressResponse();
+  await handler(finalReq, res);
+  return res.getResult();
+}
 
 export function createExpressLikeRequest(nextRequest, parsedBody = {}, routeParams = {}) {
   const url = new URL(nextRequest.url);
@@ -124,28 +162,33 @@ export async function invokeController(handler, nextRequest, opts = {}) {
     idemRelease = slot.release;
   }
 
-  await connectMongo();
-
-  if (duplicateOrderGuard) {
-    const dup = await findBlockingDuplicateOrder(body, finalReq.userId ?? null);
-    if (dup) {
-      if (idemRelease) await idemRelease();
-      const res = createExpressResponse();
-      res.status(dup.status).json(dup.body);
-      return res.getResult();
-    }
-  }
-
-  const res = createExpressResponse();
   try {
-    await handler(finalReq, res);
+    let result;
+    if (duplicateOrderGuard) {
+      // Still on the direct in-Worker connection: the duplicate-order check
+      // ahead of the handler needs its own DB access too, and isn't worth
+      // the added RPC complexity for the lower-traffic checkout path yet.
+      await connectMongo();
+      const dup = await findBlockingDuplicateOrder(body, finalReq.userId ?? null);
+      if (dup) {
+        if (idemRelease) await idemRelease();
+        const res = createExpressResponse();
+        res.status(dup.status).json(dup.body);
+        return res.getResult();
+      }
+      const res = createExpressResponse();
+      await handler(finalReq, res);
+      result = res.getResult();
+    } else {
+      result = await runHandler(handler, finalReq);
+    }
+
+    if (idemRelease && result.status >= 500) {
+      await idemRelease();
+    }
+    return result;
   } catch (err) {
     if (idemRelease) await idemRelease();
     throw err;
   }
-  const result = res.getResult();
-  if (idemRelease && result.status >= 500) {
-    await idemRelease();
-  }
-  return result;
 }
