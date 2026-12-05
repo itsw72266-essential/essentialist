@@ -11,7 +11,7 @@
 
 // // --- Metadata Configuration ---
 // export const metadata = {
-//   metadataBase: new URL('https://www.esmakeupstore.com'),
+//   metadataBase: new URL('https://esmakeupstore.com'),
 //   title: 'Cameroon Makeup Shop | Setting Powders, Makeup Kits & Beauty Deals',
 //   description:
 //     'Explore the best selection of authentic makeup products and cosmetics in Cameroon at Essentialist Makeup Store. Find foundations, lipsticks, eyeshadows, and more.',
@@ -33,17 +33,17 @@
 //   openGraph: {
 //     type: 'website',
 //     siteName: 'Essentialist Makeup Store',
-//     url: 'https://www.esmakeupstore.com/',
+//     url: 'https://esmakeupstore.com/',
 //     title: 'Cameroon Makeup Shop | Setting Powders, Makeup Kits & Beauty Deals',
 //     description: 'Explore authentic makeup and cosmetics in Cameroon.',
-//     images: [{ url: 'https://www.esmakeupstore.com/assets/logo.jpg', width: 1200, height: 630, alt: 'Essentialist Makeup Store Product Preview' }],
+//     images: [{ url: 'https://esmakeupstore.com/assets/logo.jpg', width: 1200, height: 630, alt: 'Essentialist Makeup Store Product Preview' }],
 //     locale: 'en_US',
 //   },
 //   twitter: {
 //     card: 'summary_large_image',
 //     title: 'Cameroon Makeup Shop | Setting Powders, Makeup Kits & Beauty Deals',
 //     description: 'Explore authentic makeup and cosmetics in Cameroon.',
-//     images: ['https://www.esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'],
+//     images: ['https://esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'],
 //     creator: '@essentialistmakeupstore',
 //   },
 //   icons: {
@@ -143,7 +143,7 @@
 
 // // --- Metadata Configuration ---
 // export const metadata = {
-//   metadataBase: new URL('https://www.esmakeupstore.com'),
+//   metadataBase: new URL('https://esmakeupstore.com'),
 //   title: {
 //     template: '%s | Essentialist Makeup Store',
 //     default: 'Essentialist Makeup Store | Best Cosmetic Products in Cameroon',
@@ -171,17 +171,17 @@
 //   openGraph: {
 //     type: 'website',
 //     siteName: 'Essentialist Makeup Store',
-//     url: 'https://www.esmakeupstore.com/',
+//     url: 'https://esmakeupstore.com/',
 //     title: 'Essentialist Makeup Store | Authentic Beauty in Cameroon',
 //     description: 'Discover the best selection of authentic makeup products and cosmetics in Cameroon.',
-//     images: [{ url: 'https://www.esmakeupstore.com/assets/logo.jpg', width: 1200, height: 630, alt: 'Essentialist Makeup Store' }],
+//     images: [{ url: 'https://esmakeupstore.com/assets/logo.jpg', width: 1200, height: 630, alt: 'Essentialist Makeup Store' }],
 //     locale: 'en_US',
 //   },
 //   twitter: {
 //     card: 'summary_large_image',
 //     title: 'Essentialist Makeup Store | Makeup Shop Cameroon',
 //     description: 'Shop authentic makeup and cosmetics in Cameroon with fast delivery.',
-//     images: ['https://www.esmakeupstore.com/assets/logo.jpg'],
+//     images: ['https://esmakeupstore.com/assets/logo.jpg'],
 //   },
 //   icons: {
 //     icon: [{ url: '/icon.avif', type: 'image/avif' }],
@@ -207,8 +207,8 @@
 //   '@context': 'https://schema.org',
 //   '@type': 'Organization',
 //   name: 'Essentialist Makeup Store',
-//   url: 'https://www.esmakeupstore.com',
-//   logo: 'https://www.esmakeupstore.com/assets/logo.jpg',
+//   url: 'https://esmakeupstore.com',
+//   logo: 'https://esmakeupstore.com/assets/logo.jpg',
 //   contactPoint: {
 //     '@type': 'ContactPoint',
 //     telephone: '+237655225569',
@@ -332,11 +332,11 @@ const outfit = Outfit({
 const BUSINESS_CONFIG = {
   name: 'Essentialist Makeup Store',
   shortName: 'Essentialist',
-  url: 'https://www.esmakeupstore.com',
+  url: 'https://esmakeupstore.com',
   phone: '+237655225569',
   email: 'contact@esmakeupstore.com',
   description: 'Premium authentic makeup and cosmetic products in Cameroon',
-  logo: 'https://www.esmakeupstore.com/assets/logo.jpg',
+  logo: 'https://esmakeupstore.com/assets/logo.jpg',
   
   // GEO Configuration
   address: {
@@ -453,14 +453,14 @@ export const metadata = {
         type: 'image/jpeg',
       },
       {
-        url: 'https://www.esmakeupstore.com/assets/og-hero.jpg',
+        url: 'https://esmakeupstore.com/assets/og-hero.jpg',
         width: 1200,
         height: 630,
         alt: 'Makeup products collection at Essentialist Makeup Store',
         type: 'image/jpeg',
       },
       {
-        url: 'https://www.esmakeupstore.com/assets/og-products.jpg',
+        url: 'https://esmakeupstore.com/assets/og-products.jpg',
         width: 1080,
         height: 1080,
         alt: 'Featured makeup products',
@@ -587,8 +587,8 @@ const organizationSchema = {
   },
   image: [
     BUSINESS_CONFIG.logo,
-    'https://www.esmakeupstore.com/assets/hero.jpg',
-    'https://www.esmakeupstore.com/assets/products.jpg',
+    'https://esmakeupstore.com/assets/hero.jpg',
+    'https://esmakeupstore.com/assets/products.jpg',
   ],
   
   // Contact Information

@@ -5,7 +5,7 @@ import {
 } from "@/fullstack/lib/localization";
 
 export const SITE_ORIGIN =
-  (process.env.NEXT_PUBLIC_SITE_URL || "https://www.esmakeupstore.com").replace(
+  (process.env.NEXT_PUBLIC_SITE_URL || "https://esmakeupstore.com").replace(
     /\/+$/,
     "",
   );

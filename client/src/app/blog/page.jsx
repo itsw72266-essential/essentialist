@@ -13,7 +13,7 @@ import BlogListingEmpty from "./BlogListingEmpty.client"
 // --- Configuration ---
 const BUSINESS_CONFIG = {
   name: "Essentialist Makeup Store",
-  url: "https://www.esmakeupstore.com",
+  url: "https://esmakeupstore.com",
   phone: "+237655225569",
   city: "Douala",
   region: "Littoral",
@@ -84,7 +84,7 @@ async function fetchBlogs(page = 1, locale = "en") {
  * Structured Data for Blog Listing
  */
 function StructuredData({ posts, currentPage, totalPages, breadcrumbItems = [], locale = "en" }) {
-  const baseUrl = "https://www.esmakeupstore.com/blog"
+  const baseUrl = "https://esmakeupstore.com/blog"
 
   // 1. BlogPosting schema for each article
   const blogPostingsSchema =
@@ -127,12 +127,12 @@ function StructuredData({ posts, currentPage, totalPages, breadcrumbItems = [], 
     isPartOf: {
       "@type": "WebSite",
       name: BUSINESS_CONFIG.name,
-      url: "https://www.esmakeupstore.com",
+      url: "https://esmakeupstore.com",
     },
     mainEntity: {
       "@type": "Organization",
       name: BUSINESS_CONFIG.name,
-      url: "https://www.esmakeupstore.com",
+      url: "https://esmakeupstore.com",
     },
   }
 
@@ -181,8 +181,8 @@ function StructuredData({ posts, currentPage, totalPages, breadcrumbItems = [], 
     "@context": "https://schema.org",
     "@type": "Organization",
     name: BUSINESS_CONFIG.name,
-    url: "https://www.esmakeupstore.com",
-    logo: "https://www.esmakeupstore.com/assets/logo.jpg",
+    url: "https://esmakeupstore.com",
+    logo: "https://esmakeupstore.com/assets/logo.jpg",
     description: "Premium authentic makeup and cosmetics in Cameroon",
     address: {
       "@type": "PostalAddress",
@@ -352,7 +352,7 @@ async function CachedBlogList({ page: currentPage, locale }) {
 
                     {/* Hidden Schema Properties */}
                     <meta itemProp="author" content={BUSINESS_CONFIG.name} />
-                    <meta itemProp="url" content={`https://www.esmakeupstore.com/blog/${post.slug}`} />
+                    <meta itemProp="url" content={`https://esmakeupstore.com/blog/${post.slug}`} />
                   </div>
                 </Link>
               </article>

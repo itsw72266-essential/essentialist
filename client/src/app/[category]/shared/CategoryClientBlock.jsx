@@ -113,7 +113,7 @@ export default function CategoryClientBlock({
       "@type": "CollectionPage",
       name: title,
       description,
-      url: `https://www.esmakeupstore.com/${categorySlug}`,
+      url: `https://esmakeupstore.com/${categorySlug}`,
     };
 
     return [collection, list];

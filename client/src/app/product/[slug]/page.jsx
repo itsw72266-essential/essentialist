@@ -219,10 +219,10 @@
 //   const heroImage = Array.isArray(product?.image)
 //     ? product.image[0]
 //     : product?.image;
-//   const canonical = `https://www.esmakeupstore.com/product/${slug}`;
+//   const canonical = `https://esmakeupstore.com/product/${slug}`;
 
 //   return {
-//     metadataBase: new URL("https://www.esmakeupstore.com"),
+//     metadataBase: new URL("https://esmakeupstore.com"),
 //     title: name,
 //     description,
 //     keywords: [
@@ -348,7 +348,7 @@
 // function StructuredData({ product, slug, rating }) {
 //   if (!product) return null;
 
-//   const url = `https://www.esmakeupstore.com/product/${slug}`;
+//   const url = `https://esmakeupstore.com/product/${slug}`;
 //   const images = Array.isArray(product.image)
 //     ? product.image.filter(Boolean)
 //     : [product.image].filter(Boolean);
@@ -395,7 +395,7 @@
 //     seller: {
 //       "@type": "Organization",
 //       name: "Essentialist Makeup Store",
-//       url: "https://www.esmakeupstore.com",
+//       url: "https://esmakeupstore.com",
 //       telephone: "+237655225569",
 //       address: {
 //         "@type": "PostalAddress",
@@ -440,13 +440,13 @@
 //         "@type": "ListItem",
 //         position: 1,
 //         name: "Home",
-//         item: "https://www.esmakeupstore.com/",
+//         item: "https://esmakeupstore.com/",
 //       },
 //       {
 //         "@type": "ListItem",
 //         position: 2,
 //         name: "Products",
-//         item: "https://www.esmakeupstore.com/product",
+//         item: "https://esmakeupstore.com/product",
 //       },
 //       {
 //         "@type": "ListItem",
@@ -461,11 +461,11 @@
 //     "@context": "https://schema.org",
 //     "@type": "WebSite",
 //     name: "Essentialist Makeup Store",
-//     url: "https://www.esmakeupstore.com/",
+//     url: "https://esmakeupstore.com/",
 //     potentialAction: {
 //       "@type": "SearchAction",
 //       target:
-//         "https://www.esmakeupstore.com/search?q={search_term_string}",
+//         "https://esmakeupstore.com/search?q={search_term_string}",
 //       "query-input": "required name=search_term_string",
 //     },
 //   };
@@ -474,7 +474,7 @@
 //     "@context": "https://schema.org",
 //     "@type": "Organization",
 //     name: "Essentialist Makeup Store",
-//     url: "https://www.esmakeupstore.com/",
+//     url: "https://esmakeupstore.com/",
 //     sameAs: [
 //       "https://www.facebook.com/Essentialistmakeupstore",
 //       "https://www.tiktok.com/@essentialistmakeupstore",
@@ -727,10 +727,10 @@
 //   const description = `Shop authentic ${brandName || ''} ${name} ${formattedPrice ? `at ${formattedPrice}` : ''} at Essentialist Makeup Store. Authentic cosmetics with fast delivery in Douala & nationwide Cameroon.`;
   
 //   const heroImage = Array.isArray(product?.image) ? product.image[0] : product?.image;
-//   const canonical = `https://www.esmakeupstore.com/product/${slug}`;
+//   const canonical = `https://esmakeupstore.com/product/${slug}`;
 
 //   return {
-//     metadataBase: new URL("https://www.esmakeupstore.com"),
+//     metadataBase: new URL("https://esmakeupstore.com"),
 //     title: `${name} | Buy Online in Cameroon`,
 //     description: description.substring(0, 160),
 //     keywords: [name, brandName, "makeup", "Cameroon", "Douala", "cosmetics", "buy online"].filter(Boolean),
@@ -785,7 +785,7 @@
 // function StructuredData({ product, slug, rating }) {
 //   if (!product) return null;
 
-//   const url = `https://www.esmakeupstore.com/product/${slug}`;
+//   const url = `https://esmakeupstore.com/product/${slug}`;
 //   const images = Array.isArray(product.image) ? product.image.filter(Boolean) : [product.image].filter(Boolean);
   
 //   const offerPriceNumber = resolveOfferPrice(product);
@@ -827,8 +827,8 @@
 //     "@context": "https://schema.org",
 //     "@type": "BreadcrumbList",
 //     itemListElement: [
-//       { "@type": "ListItem", position: 1, name: "Home", item: "https://www.esmakeupstore.com/" },
-//       { "@type": "ListItem", position: 2, name: "Products", item: "https://www.esmakeupstore.com/product" },
+//       { "@type": "ListItem", position: 1, name: "Home", item: "https://esmakeupstore.com/" },
+//       { "@type": "ListItem", position: 2, name: "Products", item: "https://esmakeupstore.com/product" },
 //       { "@type": "ListItem", position: 3, name: product.name, item: url },
 //     ],
 //   };
@@ -913,7 +913,7 @@ import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd"
 const DEFAULT_PRICE_VALIDITY_DAYS = 90
 const BUSINESS_CONFIG = {
   name: "Essentialist Makeup Store",
-  url: "https://www.esmakeupstore.com",
+  url: "https://esmakeupstore.com",
   phone: "+237655225569",
   currency: "XAF",
   country: "CM",
@@ -1196,7 +1196,7 @@ export async function generateMetadata({ params }) {
   const alternates = buildProductAlternates(canonicalSlug, locale)
 
   return {
-    metadataBase: new URL("https://www.esmakeupstore.com"),
+    metadataBase: new URL("https://esmakeupstore.com"),
     title: seo.title,
     description: metaDescription,
     keywords: seo.keywords.filter(Boolean).slice(0, 10),

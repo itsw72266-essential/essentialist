@@ -185,7 +185,7 @@ import { homeBreadcrumbItem } from "@/lib/seo/breadcrumbs"
 // --- Configuration ---
 const BUSINESS_CONFIG = {
   name: "Essentialist Makeup Store",
-  url: "https://www.esmakeupstore.com",
+  url: "https://esmakeupstore.com",
   phone: "+237655225569",
   email: "esssmakeup@gmail.com",
   city: "Douala",
@@ -261,7 +261,7 @@ export async function generateMetadata({ params }) {
  * Structured Data for Blog Article
  */
 function StructuredData({ blog, slug, breadcrumbItems = [], locale = "en" }) {
-  const url = `https://www.esmakeupstore.com/blog/${slug}`
+  const url = `https://esmakeupstore.com/blog/${slug}`
   const publishedDate = blog.publishedAt || blog.createdAt
 
   // 1. BlogPosting schema
@@ -284,7 +284,7 @@ function StructuredData({ blog, slug, breadcrumbItems = [], locale = "en" }) {
       name: BUSINESS_CONFIG.name,
       logo: {
         "@type": "ImageObject",
-        url: "https://www.esmakeupstore.com/assets/logo.jpg",
+        url: "https://esmakeupstore.com/assets/logo.jpg",
       },
     },
     articleBody: blog.excerpt,
@@ -332,7 +332,7 @@ function StructuredData({ blog, slug, breadcrumbItems = [], locale = "en" }) {
     "@type": "Organization",
     name: BUSINESS_CONFIG.name,
     url: BUSINESS_CONFIG.url,
-    logo: "https://www.esmakeupstore.com/assets/logo.jpg",
+    logo: "https://esmakeupstore.com/assets/logo.jpg",
     address: {
       "@type": "PostalAddress",
       streetAddress: "Bonamoussadi, Carrefour Maçon",

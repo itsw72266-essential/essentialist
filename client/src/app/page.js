@@ -19,7 +19,7 @@ import HomeCategoryGrid from '../components/home/HomeCategoryGrid.client'
 //   'Essentialist Makeup Store | Setting Powders, Makeup Kits & Beauty Deals'
 // const DEFAULT_DESC =
 //   'Explore the best selection of authentic makeup products and cosmetics. Find foundations, setting powders, lipsticks, eyeshadows, and more. Shop top brands and enjoy exclusive deals!'
-// const OG_IMAGE = 'https://www.esmakeupstore.com/assets/logo.jpg'
+// const OG_IMAGE = 'https://esmakeupstore.com/assets/logo.jpg'
 
 // export async function generateMetadata() {
 //   'use cache'
@@ -45,7 +45,7 @@ import HomeCategoryGrid from '../components/home/HomeCategoryGrid.client'
 //     : `${DEFAULT_DESC} ${addPhrases}`
 
 //   return {
-//     metadataBase: 'https://www.esmakeupstore.com',
+//     metadataBase: 'https://esmakeupstore.com',
 //     title: dynTitle,
 //     description: dynDesc,
 //     // SEO Note: Kept concise to prevent keyword stuffing penalties
@@ -71,7 +71,7 @@ import HomeCategoryGrid from '../components/home/HomeCategoryGrid.client'
 //     openGraph: {
 //       type: 'website',
 //       siteName: 'Essentialist Makeup Store',
-//       url: 'https://www.esmakeupstore.com/',
+//       url: 'https://esmakeupstore.com/',
 //       title: `${dynTitle}`,
 //       description: `Essentialist Makeup Store: ${dynDesc}`,
 //       images: [
@@ -113,10 +113,10 @@ import HomeCategoryGrid from '../components/home/HomeCategoryGrid.client'
 //     '@context': 'https://schema.org',
 //     '@type': 'WebSite',
 //     name: 'Essentialist Makeup Store',
-//     url: 'https://www.esmakeupstore.com/',
+//     url: 'https://esmakeupstore.com/',
 //     potentialAction: {
 //       '@type': 'SearchAction',
-//       target: 'https://www.esmakeupstore.com/search?q={search_term_string}',
+//       target: 'https://esmakeupstore.com/search?q={search_term_string}',
 //       'query-input': 'required name=search_term_string',
 //     },
 //     publisher: {
@@ -127,7 +127,7 @@ import HomeCategoryGrid from '../components/home/HomeCategoryGrid.client'
 //         url: OG_IMAGE,
 //       },
 //     },
-//     image: [OG_IMAGE, 'https://www.esmakeupstore.com/assets/logo.jpg'],
+//     image: [OG_IMAGE, 'https://esmakeupstore.com/assets/logo.jpg'],
 //   }
 
 //   const itemListJsonLd =
@@ -145,7 +145,7 @@ import HomeCategoryGrid from '../components/home/HomeCategoryGrid.client'
 //               '@type': 'Product',
 //               name: product.name,
 //               image: Array.isArray(product.image) ? product.image[0] : product.image,
-//               url: `https://www.esmakeupstore.com/product/${valideURLConvert(product.name)}-${product._id}`,
+//               url: `https://esmakeupstore.com/product/${valideURLConvert(product.name)}-${product._id}`,
 //               offers: {
 //                 '@type': 'Offer',
 //                 price: product.price,
@@ -161,14 +161,14 @@ import HomeCategoryGrid from '../components/home/HomeCategoryGrid.client'
 //   const breadcrumbJsonLd = {
 //     '@context': 'https://schema.org',
 //     '@type': 'BreadcrumbList',
-//     itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.esmakeupstore.com/' }],
+//     itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://esmakeupstore.com/' }],
 //   }
 
 //   const organizationJsonLd = {
 //     '@context': 'https://schema.org',
 //     '@type': 'Organization',
 //     name: 'Essentialist Makeup Store',
-//     url: 'https://www.esmakeupstore.com/',
+//     url: 'https://esmakeupstore.com/',
 //     logo: OG_IMAGE,
 //     sameAs: [
 //       'https://www.instagram.com/essentialistmakeupstore',
@@ -403,7 +403,7 @@ import { generateHomePageMetadata } from "@/lib/seo/homePageMetadata";
 // --- SEO Constants ---
 const BUSINESS_CONFIG = {
   name: "Essentialist Makeup Store",
-  url: "https://www.esmakeupstore.com",
+  url: "https://esmakeupstore.com",
   phone: "+237655225569",
   email: "contact@esmakeupstore.com",
   whatsapp: "237655225569",
@@ -428,7 +428,7 @@ const BUSINESS_CONFIG = {
   currency: "XAF",
 };
 
-const OG_IMAGE = "https://www.esmakeupstore.com/assets/logo.jpg";
+const OG_IMAGE = "https://esmakeupstore.com/assets/logo.jpg";
 
 /** Dynamic: reads request locale from middleware headers (not compatible with "use cache"). */
 export async function generateMetadata() {

@@ -156,17 +156,17 @@
 //     ? `Shop ${subCategoryName} in ${categoryName} at EssentialistMakeupStore. Discover ${products.length} of ${totalCount} products available with nationwide shipping, secure online payment, and great prices.`
 //     : `Browse ${subCategoryName} in ${categoryName} at EssentialistMakeupStore. Fast Cameroon-wide delivery and secure checkout.`;
 
-//   const canonical = `https://www.esmakeupstore.com/${categorySlug}/${subCategorySlug}${
+//   const canonical = `https://esmakeupstore.com/${categorySlug}/${subCategorySlug}${
 //     page > 1 ? `?page=${page}` : ""
 //   }`;
 
 //   const ogImage =
 //     products?.[0]?.image?.[0] ||
 //     products?.[0]?.image ||
-//     "https://www.esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg";
+//     "https://esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg";
 
 //   return {
-//     metadataBase: new URL("https://www.esmakeupstore.com"),
+//     metadataBase: new URL("https://esmakeupstore.com"),
 //     title,
 //     description: stripHtml(desc).slice(0, 300),
 //     alternates: { canonical },

@@ -254,12 +254,12 @@
 //     `Shop ${name} at EssentialistMakeupStore – secure online payment, nationwide shipping in Cameroon (Douala, Yaoundé), great prices in FCFA. Order today.`
 //   ).slice(0, 300);
 
-//   const canonical = `https://www.esmakeupstore.com/${categorySlug}${
+//   const canonical = `https://esmakeupstore.com/${categorySlug}${
 //     page > 1 ? `?page=${page}` : ''
 //   }`;
 
 //   return {
-//     metadataBase: new URL('https://www.esmakeupstore.com'),
+//     metadataBase: new URL('https://esmakeupstore.com'),
 //     title: metaTitle,
 //     description,
 //     alternates: { canonical },
@@ -272,7 +272,7 @@
 //       description,
 //       images: [
 //         {
-//           url: 'https://www.esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg',
+//           url: 'https://esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg',
 //           width: 1200,
 //           height: 630,
 //           alt: metaTitle,
@@ -285,7 +285,7 @@
 //       title: metaTitle,
 //       description,
 //       images: [
-//         'https://www.esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg',
+//         'https://esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg',
 //       ],
 //     },
 //     keywords: [
@@ -309,13 +309,13 @@
 
 // /* ----------------------- JSON-LD ----------------------- */
 // function StructuredData({ categorySlug, categoryName, products = [] }) {
-//   const url = `https://www.esmakeupstore.com/${categorySlug}`;
+//   const url = `https://esmakeupstore.com/${categorySlug}`;
 
 //   const breadcrumbJsonLd = {
 //     '@context': 'https://schema.org',
 //     '@type': 'BreadcrumbList',
 //     itemListElement: [
-//       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.esmakeupstore.com/' },
+//       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://esmakeupstore.com/' },
 //       { '@type': 'ListItem', position: 2, name: categoryName || 'Category', item: url },
 //     ],
 //   };
@@ -328,7 +328,7 @@
 //     isPartOf: {
 //       '@type': 'WebSite',
 //       name: 'EssentialistMakeupStore',
-//       url: 'https://www.esmakeupstore.com/',
+//       url: 'https://esmakeupstore.com/',
 //     },
 //   };
 
@@ -822,7 +822,7 @@ export async function generateMetadata({ params }) {
 
 /* ----------------------- JSON-LD ----------------------- */
 function StructuredData({ categorySlug, categoryName, products = [], locale = 'en', breadcrumbItems = [] }) {
-  const url = `https://www.esmakeupstore.com/${categorySlug}`;
+  const url = `https://esmakeupstore.com/${categorySlug}`;
   return (
     <>
       <BreadcrumbJsonLd items={breadcrumbItems} locale={locale} />

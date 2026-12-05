@@ -4,10 +4,10 @@ export const generateOrganizationSchema = () => {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "EssentialistMakeupStore",
-    "url": "https://www.esmakeupstore.com/",
+    "url": "https://esmakeupstore.com/",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://www.esmakeupstore.com/assets/logo.jpg"
+      "url": "https://esmakeupstore.com/assets/logo.jpg"
     },
     "contactPoint": {
       "@type": "ContactPoint",
@@ -22,10 +22,10 @@ export const generateWebsiteSchema = () => {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "EssentialistMakeupStore",
-    "url": "https://www.esmakeupstore.com/",
+    "url": "https://esmakeupstore.com/",
     "potentialAction": {
       "@type": "SearchAction",
-      "target": "https://www.esmakeupstore.com/search?q={search_term_string}",
+      "target": "https://esmakeupstore.com/search?q={search_term_string}",
       "query-input": "required name=search_term_string"
     }
   };
@@ -53,7 +53,7 @@ export const generateProductSchema = (product) => {
     "description": product.description,
     "offers": {
       "@type": "Offer",
-      "url": `https://www.esmakeupstore.com/product/${product._id}`,
+      "url": `https://esmakeupstore.com/product/${product._id}`,
       "priceCurrency": "XAF",
       "price": product.price,
       "ratings":product.ratings,

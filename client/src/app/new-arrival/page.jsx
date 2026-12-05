@@ -3,7 +3,7 @@
 // import NewArrivalContent from "../../components/NewArrivalContent";
 
 // const STORE_NAME = "Essentialist Makeup Store";
-// const PAGE_PATH = "https://www.esmakeupstore.com/new-arrival";
+// const PAGE_PATH = "https://esmakeupstore.com/new-arrival";
 // const HERO_TITLE = "New Makeup Arrivals & Hot Brands in Cameroon";
 // const HERO_SUBTITLE = "Discover the Latest Makeup Brands and Beauty Trends in Cameroon";
 // const HERO_DESCRIPTION =
@@ -29,7 +29,7 @@
 //     type: "website",
 //     images: [
 //       {
-//         url: "https://www.esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg",
+//         url: "https://esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg",
 //         alt: "New & Hot Makeup Cameroon",
 //       },
 //     ],
@@ -39,7 +39,7 @@
 //     title: "New & Hot Makeup Brands in Cameroon | Essentialist Makeup Store",
 //     description:
 //       "Shop the latest makeup and hottest beauty trends in Cameroon. NYX, LA Girl, and more available now at Essentialist Makeup Store.",
-//     images: ["https://www.esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg"],
+//     images: ["https://esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg"],
 //   },
 //   robots: {
 //     index: true,
@@ -174,7 +174,7 @@
 //               price: finalPrice ? String(finalPrice) : "",
 //               availability: "https://schema.org/InStock",
 //               url: `${
-//                 process.env.NEXT_PUBLIC_SITE_URL || "https://www.esmakeupstore.com"
+//                 process.env.NEXT_PUBLIC_SITE_URL || "https://esmakeupstore.com"
 //               }/product/${product?._id || ""}`,
 //             },
 //           },
@@ -214,7 +214,7 @@ import { getStaticPageMetadata } from "@/lib/seo/staticPages";
 import { getServerLocale } from "@/lib/seo/serverLocale";
 
 const STORE_NAME = "Essentialist Makeup Store";
-const PAGE_PATH = "https://www.esmakeupstore.com/new-arrival";
+const PAGE_PATH = "https://esmakeupstore.com/new-arrival";
 const HERO_TITLE = "Latest Makeup Arrivals 2026";
 const HERO_SUBTITLE = "The Newest Beauty Trends in Cameroon";
 const HERO_DESCRIPTION =

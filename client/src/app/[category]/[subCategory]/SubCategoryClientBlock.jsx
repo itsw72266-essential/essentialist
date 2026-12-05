@@ -120,14 +120,14 @@
 // }
 
 // function StructuredData({ categorySlug, subCategorySlug, subCategoryName, products }) {
-//   const url = `https://www.esmakeupstore.com/${categorySlug}/${subCategorySlug}`;
+//   const url = `https://esmakeupstore.com/${categorySlug}/${subCategorySlug}`;
 
 //   const breadcrumbJsonLd = {
 //     "@context": "https://schema.org",
 //     "@type": "BreadcrumbList",
 //     itemListElement: [
-//       { "@type": "ListItem", position: 1, name: "Home", item: "https://www.esmakeupstore.com/" },
-//       { "@type": "ListItem", position: 2, name: "Products", item: "https://www.esmakeupstore.com/product" },
+//       { "@type": "ListItem", position: 1, name: "Home", item: "https://esmakeupstore.com/" },
+//       { "@type": "ListItem", position: 2, name: "Products", item: "https://esmakeupstore.com/product" },
 //       { "@type": "ListItem", position: 3, name: subCategoryName, item: url },
 //     ],
 //   };
@@ -140,7 +140,7 @@
 //     isPartOf: {
 //       "@type": "WebSite",
 //       name: "EssentialistMakeupStore",
-//       url: "https://www.esmakeupstore.com/",
+//       url: "https://esmakeupstore.com/",
 //     },
 //   };
 
@@ -506,7 +506,7 @@ async function fetchSubCategoriesForCategory(categoryId) {
 }
 
 function StructuredData({ categorySlug, subCategorySlug, subCategoryName, products, breadcrumbItems = [], locale = "en" }) {
-  const url = `https://www.esmakeupstore.com/${categorySlug}/${subCategorySlug}`;
+  const url = `https://esmakeupstore.com/${categorySlug}/${subCategorySlug}`;
 
   const collectionJsonLd = {
     "@context": "https://schema.org",
@@ -517,7 +517,7 @@ function StructuredData({ categorySlug, subCategorySlug, subCategoryName, produc
     isPartOf: {
       "@type": "WebSite",
       name: "Essentialist Makeup Store",
-      url: "https://www.esmakeupstore.com/",
+      url: "https://esmakeupstore.com/",
     },
   };
 

@@ -3,7 +3,7 @@ import slugify from 'slugify';
 
 app.get('/sitemap.xml', async (req, res) => {
     try {
-        const baseUrl = process.env.FRONTEND_URL?.replace(/\/$/, '') || 'https://www.esmakeupstore.com';
+        const baseUrl = process.env.FRONTEND_URL?.replace(/\/$/, '') || 'https://esmakeupstore.com';
 
         const [categories, subCategories, products] = await Promise.all([
             CategoryModel.find(),

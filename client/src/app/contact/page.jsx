@@ -58,7 +58,7 @@ const ContactUsPage = () => {
             "@context": "https://schema.org",
             "@type": "ContactPage",
             "name": "Contact Essentialist Makeup Store",
-            "url": "https://www.esmakeupstore.com/contact",
+            "url": "https://esmakeupstore.com/contact",
             "description": "Contact our beauty experts for product advice, order support, and customer service in Cameroon.",
             "publisher": {
               "@type": "Organization",

@@ -1,9 +1,9 @@
 import fetch from 'node-fetch';
 import { Parser } from 'xml2js';
 
-const INDEXNOW_HOST = 'www.esmakeupstore.com';
+const INDEXNOW_HOST = 'esmakeupstore.com';
 const INDEXNOW_KEY = 'be1ca4afe49842e29f9fcb46c96f89a9';
-const INDEXNOW_KEY_LOCATION = 'https://www.esmakeupstore.com/be1ca4afe49842e29f9fcb46c96f89a9.txt';
+const INDEXNOW_KEY_LOCATION = 'https://esmakeupstore.com/be1ca4afe49842e29f9fcb46c96f89a9.txt';
 
 // Utility: Extract all <loc> URLs from sitemap XML (supports sitemapindex too)
 async function extractUrlsFromSitemap(xml) {
@@ -51,7 +51,7 @@ async function submitToIndexNow(urlList) {
 // === EXPRESS ROUTE ===
 app.get('/indexnow-submit-sitemap', async (req, res) => {
   try {
-    const sitemapUrl = `${process.env.FRONTEND_URL?.replace(/\/$/, '') || 'https://www.esmakeupstore.com'}/sitemap.xml`;
+    const sitemapUrl = `${process.env.FRONTEND_URL?.replace(/\/$/, '') || 'https://esmakeupstore.com'}/sitemap.xml`;
     const xml = await fetch(sitemapUrl).then(r => r.text());
     const urls = await extractUrlsFromSitemap(xml);
 

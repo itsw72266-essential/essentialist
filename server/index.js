@@ -236,7 +236,7 @@
 //   try {
 //     const baseUrl =
 //       process.env.FRONTEND_URL?.replace(/\/$/, "") ||
-//       "https://www.esmakeupstore.com";
+//       "https://esmakeupstore.com";
 
 //     const [
 //       categories,
@@ -422,10 +422,10 @@
 //   }
 // });
 
-// const INDEXNOW_HOST = "www.esmakeupstore.com";
+// const INDEXNOW_HOST = "esmakeupstore.com";
 // const INDEXNOW_KEY = "be1ca4afe49842e29f9fcb46c96f89a9";
 // const INDEXNOW_KEY_LOCATION =
-//   "https://www.esmakeupstore.com/be1ca4afe49842e29f9fcb46c96f89a9.txt";
+//   "https://esmakeupstore.com/be1ca4afe49842e29f9fcb46c96f89a9.txt";
 
 // const extractUrlsFromSitemap = async (xml) => {
 //   const parser = new Parser();
@@ -474,7 +474,7 @@
 //   try {
 //     const sitemapUrl = `${
 //       process.env.FRONTEND_URL?.replace(/\/$/, "") ||
-//       "https://www.esmakeupstore.com"
+//       "https://esmakeupstore.com"
 //     }/sitemap.xml`;
 
 //     const xml = await fetch(sitemapUrl).then((r) => r.text());
@@ -744,10 +744,10 @@ app.get("/api/sitemap-data", async (req, res) => {
 // ==========================================================
 // INDEXNOW SUBMISSION LOGIC 
 // ==========================================================
-const INDEXNOW_HOST = "www.esmakeupstore.com";
+const INDEXNOW_HOST = "esmakeupstore.com";
 const INDEXNOW_KEY = "be1ca4afe49842e29f9fcb46c96f89a9";
 const INDEXNOW_KEY_LOCATION =
-  "https://www.esmakeupstore.com/be1ca4afe49842e29f9fcb46c96f89a9.txt";
+  "https://esmakeupstore.com/be1ca4afe49842e29f9fcb46c96f89a9.txt";
 
 const extractUrlsFromSitemap = async (xml) => {
   const parser = new Parser();
@@ -796,7 +796,7 @@ app.get("/indexnow-submit-sitemap", async (req, res) => {
   try {
     const sitemapUrl = `${
       process.env.FRONTEND_URL?.replace(/\/$/, "") ||
-      "https://www.esmakeupstore.com"
+      "https://esmakeupstore.com"
     }/sitemap.xml`;
 
     // This will now successfully fetch the generated XML from your Next.js app!

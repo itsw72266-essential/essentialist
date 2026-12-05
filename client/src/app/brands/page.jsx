@@ -2,11 +2,11 @@
 // import BrandsDirectoryClient from './BrandsDirectoryClient'
 // import { valideURLConvert } from '../../utils/valideURLConvert'
 
-// const SITE_URL = 'https://www.esmakeupstore.com/brands'
-// const ROOT_URL = 'https://www.esmakeupstore.com'
+// const SITE_URL = 'https://esmakeupstore.com/brands'
+// const ROOT_URL = 'https://esmakeupstore.com'
 // const SITE_NAME = 'Essentialist Makeup Store'
 // const OG_IMAGE =
-//   'https://www.esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'
+//   'https://esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'
 // const DEFAULT_TITLE = 'Shop Top Makeup Brands Online in Cameroon'
 // const DEFAULT_BRANDS =
 //   'NYX, Juvias Place, ONE/SIZE, Bobbi Brown, Smashbox, e.l.f., Estée Lauder, MAC, Clinique, LA Girl'
@@ -522,11 +522,11 @@ import { getServerLocale } from '@/lib/seo/serverLocale'
 import { buildBrandDirectoryMetadata } from '@/lib/seo/catalogMetadata'
 import { getStaticPageMetadata } from '@/lib/seo/staticPages'
 
-const SITE_URL = 'https://www.esmakeupstore.com/brands'
-const ROOT_URL = 'https://www.esmakeupstore.com'
+const SITE_URL = 'https://esmakeupstore.com/brands'
+const ROOT_URL = 'https://esmakeupstore.com'
 const SITE_NAME = 'Essentialist Makeup Store'
 const OG_IMAGE =
-  'https://www.esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'
+  'https://esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'
 const DEFAULT_TITLE = 'Shop Top Makeup Brands | Essentialist Makeup Store'
 const DEFAULT_BRANDS =
   'NYX, Maybelline, Bobbi Brown, Smashbox, e.l.f.'

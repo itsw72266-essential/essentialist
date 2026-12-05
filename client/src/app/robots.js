@@ -20,7 +20,7 @@ export default function robots() {
         allow: '/',
       }
     ],
-    sitemap: 'https://www.esmakeupstore.com/sitemap.xml',
-    host: 'https://www.esmakeupstore.com',
+    sitemap: 'https://esmakeupstore.com/sitemap.xml',
+    host: 'https://esmakeupstore.com',
   }
 }

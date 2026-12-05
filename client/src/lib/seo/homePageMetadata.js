@@ -9,7 +9,7 @@ import {
 
 const BUSINESS_CONFIG = {
   name: "Essentialist Makeup Store",
-  url: "https://www.esmakeupstore.com",
+  url: "https://esmakeupstore.com",
   address: {
     city: "Douala",
     region: "Littoral",
@@ -38,7 +38,7 @@ const DEFAULT_TITLE =
   "Best Makeup Store in Cameroon | Essentialist — Shop NYX, Smashbox, Bobbi Brown in Douala";
 const DEFAULT_DESC =
   "Shop authentic makeup and cosmetic products in Cameroon. Professional makeup, setting powders, foundations, and more. Fast delivery to Douala and nationwide. Premium brands at affordable prices.";
-const OG_IMAGE = "https://www.esmakeupstore.com/assets/logo.jpg";
+const OG_IMAGE = "https://esmakeupstore.com/assets/logo.jpg";
 
 /**
  * Home page metadata. Locale must be resolved outside (e.g. getServerLocale in

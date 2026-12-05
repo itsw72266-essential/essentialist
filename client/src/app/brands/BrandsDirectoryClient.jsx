@@ -15,11 +15,11 @@
 // import SummaryApi from '@/common/SummaryApi'
 // import Axios from '@/utils/Axios'
 
-// const SITE_URL = 'https://www.esmakeupstore.com/brands'
-// const ROOT_URL = 'https://www.esmakeupstore.com'
+// const SITE_URL = 'https://esmakeupstore.com/brands'
+// const ROOT_URL = 'https://esmakeupstore.com'
 // const SITE_NAME = 'Essentialist Makeup Store'
 // const OG_IMAGE =
-//   'https://www.esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'
+//   'https://esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'
 // const MAX_PRODUCTS_FOR_STRUCTURED_DATA = 20
 
 // function useProductCatalogQuery({ enabled }) {
@@ -469,8 +469,8 @@
 //       logo: OG_IMAGE,
 //       image: [
 //         OG_IMAGE,
-//         'https://www.esmakeupstore.com/assets/NYX-PMU-Makeup-Lips-Liquid-Lipstick-LIP-LINGERIE-XXL-LXXL28-UNTAMABLE-0800897132187-OpenSwatch.webp',
-//         'https://www.esmakeupstore.com/assets/800897085421_duochromaticilluminatingpowder_twilighttint_alt2.jpg'
+//         'https://esmakeupstore.com/assets/NYX-PMU-Makeup-Lips-Liquid-Lipstick-LIP-LINGERIE-XXL-LXXL28-UNTAMABLE-0800897132187-OpenSwatch.webp',
+//         'https://esmakeupstore.com/assets/800897085421_duochromaticilluminatingpowder_twilighttint_alt2.jpg'
 //       ],
 //       address: {
 //         '@type': 'PostalAddress',
@@ -917,11 +917,11 @@ import Axios from '@/lib/apiClient'
 import { getLocalizedContent } from '@/helpers/localizeContent'
 import { useLocalizedHref } from '@/hooks/useLocalizedHref'
 
-const SITE_URL = 'https://www.esmakeupstore.com/brands'
-const ROOT_URL = 'https://www.esmakeupstore.com'
+const SITE_URL = 'https://esmakeupstore.com/brands'
+const ROOT_URL = 'https://esmakeupstore.com'
 const SITE_NAME = 'Essentialist Makeup Store'
 const OG_IMAGE =
-  'https://www.esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'
+  'https://esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'
 const MAX_PRODUCTS_FOR_STRUCTURED_DATA = 20
 
 // Set how many items you want per page here!
@@ -1418,8 +1418,8 @@ function StructuredData({ products = [], brandStats = [] }) {
       logo: OG_IMAGE,
       image: [
         OG_IMAGE,
-        'https://www.esmakeupstore.com/assets/NYX-PMU-Makeup-Lips-Liquid-Lipstick-LIP-LINGERIE-XXL-LXXL28-UNTAMABLE-0800897132187-OpenSwatch.webp',
-        'https://www.esmakeupstore.com/assets/800897085421_duochromaticilluminatingpowder_twilighttint_alt2.jpg'
+        'https://esmakeupstore.com/assets/NYX-PMU-Makeup-Lips-Liquid-Lipstick-LIP-LINGERIE-XXL-LXXL28-UNTAMABLE-0800897132187-OpenSwatch.webp',
+        'https://esmakeupstore.com/assets/800897085421_duochromaticilluminatingpowder_twilighttint_alt2.jpg'
       ],
       address: {
         '@type': 'PostalAddress',

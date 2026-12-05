@@ -2,10 +2,10 @@
 // import { notFound } from 'next/navigation'
 // import BrandPageClient from './BrandPageClient'
 
-// const SITE_URL = 'https://www.esmakeupstore.com'
+// const SITE_URL = 'https://esmakeupstore.com'
 // const SITE_NAME = 'Essentialist Makeup Store'
 // const DEFAULT_OG_IMAGE =
-//   'https://www.esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'
+//   'https://esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'
 // const DEFAULT_BRAND_DESCRIPTION =
 //   'Shop authentic makeup with FCFA pricing. Fast delivery in Douala & nationwide across Cameroon.'
 // const BUILD_VALIDATION_PLACEHOLDER = '__build-validation__'
@@ -560,10 +560,10 @@ import { getServerLocale } from '@/lib/seo/serverLocale'
 import { buildBrandPageMetadata } from '@/lib/seo/catalogMetadata'
 import { localeRequestHeaders } from '@/lib/seo/serverFetch'
 
-const SITE_URL = 'https://www.esmakeupstore.com'
+const SITE_URL = 'https://esmakeupstore.com'
 const SITE_NAME = 'Essentialist Makeup Store'
 const DEFAULT_OG_IMAGE =
-  'https://www.esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'
+  'https://esmakeupstore.com/assets/staymattebutnotflatpowderfoundationmain.jpg'
 const DEFAULT_BRAND_DESCRIPTION =
   'Shop authentic makeup with FCFA pricing. Fast delivery in Douala & nationwide across Cameroon.'
 const BUILD_VALIDATION_PLACEHOLDER = '__build-validation__'
