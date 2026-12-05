@@ -19,6 +19,11 @@ const mongoOptions = {
 
 /**
  * Connects once per server process (Next dev / Node runtime). Same DB URI as Express.
+ *
+ * On Cloudflare Workers, a pending connect() promise created by one request
+ * can never settle for a later request (handle_cross_request_promise_resolution
+ * drops it), so we only reuse an already-resolved connection across requests.
+ * An in-flight promise is only awaited by the request that created it.
  */
 export async function connectMongo() {
   const uri = process.env.MONGODB_URI?.trim();
@@ -26,17 +31,21 @@ export async function connectMongo() {
     throw new Error("MONGODB_URI is not set");
   }
   if (cache.conn) return cache.conn;
-  if (!cache.promise) {
-    cache.promise = mongoose
-      .connect(uri, mongoOptions)
-      .then(() => mongoose)
-      .catch((error) => {
+
+  const promise = mongoose
+    .connect(uri, mongoOptions)
+    .then(() => mongoose)
+    .catch((error) => {
+      if (cache.promise === promise) {
         cache.promise = null;
-        throw error;
-      });
-  }
-  cache.conn = await cache.promise;
-  return cache.conn;
+      }
+      throw error;
+    });
+  cache.promise = promise;
+
+  const conn = await promise;
+  cache.conn = conn;
+  return conn;
 }
 
 export function getMongoReadyState() {
