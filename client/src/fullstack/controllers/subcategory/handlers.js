@@ -1,4 +1,5 @@
 import SubCategoryModel from "../../models/subCategory.model.js";
+import CategoryModel from "../../models/category.model.js";
 import { invalidateCacheNamespaces } from "../../lib/cacheNoop.js";
 import { revalidateSubCategoryTags } from "../../lib/revalidateContent.js";
 import {
@@ -95,10 +96,17 @@ export const AddSubCategoryController = async (request, response) => {
 export const getSubCategoryController = async (request, response) => {
   try {
     const locale = getRequestLocale(request);
-    const data = await SubCategoryModel.find()
-      .sort({ createdAt: -1 })
-      .populate("category")
-      .lean();
+    const data = await SubCategoryModel.aggregate([
+      { $sort: { createdAt: -1 } },
+      {
+        $lookup: {
+          from: CategoryModel.collection.name,
+          localField: "category",
+          foreignField: "_id",
+          as: "category",
+        },
+      },
+    ]);
 
     setCacheHeaders(response, DEFAULT_CACHE);
 
