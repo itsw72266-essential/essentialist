@@ -48,6 +48,8 @@ pnpm deploy:vinext
 ```
 
 The Cloudflare `cf` CLI currently requires Node.js 22.23+, 24.22+, or 26.12+.
+The deployment provisions the `VINEXT_KV_CACHE` namespace for persistent
+Next.js data caching.
 
 The first deployment creates a `workers.dev` URL. Configure the app's runtime
 variables in the Cloudflare dashboard under **Workers & Pages >
@@ -71,6 +73,10 @@ production traffic to it. Configure reachable production service URLs and
 credentials in Cloudflare for any external API or database services. The check
 does not validate the app's third-party SDKs or their network compatibility with
 Workers.
+
+The current vinext 1.4.7 release also has a known client-reference hydration
+issue in production builds. Do not direct production traffic to this Worker
+until the upstream fix is released and the deployed client has been verified.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
