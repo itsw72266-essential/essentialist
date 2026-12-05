@@ -1,11 +1,14 @@
 import mongoose from "mongoose";
 
+import { resolveSrvConnectionString } from "./resolveSrvConnectionString.js";
+
 const globalForMongoose = globalThis;
 
-/** @type {{ conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null }} */
+/** @type {{ conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null; resolvedUri: string | null }} */
 const cache = globalForMongoose._essentialistMongoose ?? {
   conn: null,
   promise: null,
+  resolvedUri: null,
 };
 globalForMongoose._essentialistMongoose = cache;
 
@@ -26,11 +29,17 @@ const mongoOptions = {
  * An in-flight promise is only awaited by the request that created it.
  */
 export async function connectMongo() {
-  const uri = process.env.MONGODB_URI?.trim();
-  if (!uri) {
+  const rawUri = process.env.MONGODB_URI?.trim();
+  if (!rawUri) {
     throw new Error("MONGODB_URI is not set");
   }
   if (cache.conn) return cache.conn;
+
+  // mongodb+srv:// requires DNS SRV/TXT lookups that the Workers runtime
+  // can't do natively, so resolve it once (ourselves, over DNS-over-HTTPS)
+  // and cache the plain mongodb:// result alongside the connection.
+  const uri = cache.resolvedUri ?? (await resolveSrvConnectionString(rawUri));
+  cache.resolvedUri = uri;
 
   const promise = mongoose
     .connect(uri, mongoOptions)
