@@ -43,6 +43,18 @@ export class MongoDBConnection extends DurableObject {
     };
 
     await handler(req, res);
-    return { status: statusCode, body: bodyPayload };
+
+    // RPC uses the structured clone algorithm, not JSON.stringify — it never
+    // calls .toJSON(), so BSON ObjectId (and similar) instances commonly left
+    // in a .lean() query's result (e.g. _id fields) fail to cross the RPC
+    // boundary with "DataCloneError: ... does not support serialization".
+    // A JSON round-trip here matches what NextResponse.json() always did
+    // implicitly for these same responses before the Durable Object existed.
+    const serializableBody =
+      bodyPayload === null || bodyPayload === undefined
+        ? bodyPayload
+        : JSON.parse(JSON.stringify(bodyPayload));
+
+    return { status: statusCode, body: serializableBody };
   }
 }
