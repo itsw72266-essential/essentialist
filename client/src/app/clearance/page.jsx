@@ -1,6 +1,7 @@
 // src/app/clearance/page.jsx
-import SummaryApi, { apiFetch } from "@/backend/contracts/summaryApi";
 import { cacheLife, cacheTag } from "next/cache";
+import { callControllerDirect } from "@/fullstack/lib/invokeController";
+import { getProductController } from "@/fullstack/controllers/product/handlers";
 import DiscountedProductsContent from "../../components/DiscountedProductsContent";
 import { getStaticPageMetadata } from "@/lib/seo/staticPages";
 import { getServerLocale } from "@/lib/seo/serverLocale";
@@ -37,8 +38,7 @@ export default async function ClearancePage() {
   cacheLife("minutes");
   cacheTag("clearance");
 
-  const res = await apiFetch(SummaryApi.getProduct.url, {
-    method: "POST",
+  const { body: res } = await callControllerDirect(getProductController, {
     body: {
       limit: 100,
       page: 1,
@@ -46,7 +46,6 @@ export default async function ClearancePage() {
       onlyActive: true,
       filters: { discount: { min: 50 } },
     },
-    cache: "no-store",
   });
 
   const products = res?.data?.products || res?.data?.items || res?.data || res?.products || [];

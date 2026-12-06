@@ -207,8 +207,9 @@
 
 
 // src/app/new-arrival/page.jsx
-import SummaryApi, { apiFetch } from "@/backend/contracts/summaryApi";
 import { cacheLife, cacheTag } from "next/cache";
+import { callControllerDirect } from "@/fullstack/lib/invokeController";
+import { getProductController } from "@/fullstack/controllers/product/handlers";
 import NewArrivalContent from "../../components/NewArrivalContent";
 import { getStaticPageMetadata } from "@/lib/seo/staticPages";
 import { getServerLocale } from "@/lib/seo/serverLocale";
@@ -251,36 +252,27 @@ async function loadProducts() {
     projection: LIST_PROJECTION,
   };
 
-  // The page output is cached by cacheLife(); Worker fetch only accepts no-store.
   const [allRes, newRes, hotRes] = await Promise.allSettled([
-    apiFetch(SummaryApi.getProduct.url, {
-      method: "POST",
-      body: basePayload,
-      cache: "no-store",
-    }),
-    apiFetch(SummaryApi.getProduct.url, {
-      method: "POST",
+    callControllerDirect(getProductController, { body: basePayload }),
+    callControllerDirect(getProductController, {
       body: {
         ...basePayload,
         limit: SECTION_PAGE_SIZE,
         filters: { newWithinDays: NEW_WITHIN_DAYS },
       },
-      cache: "no-store",
     }),
-    apiFetch(SummaryApi.getProduct.url, {
-      method: "POST",
+    callControllerDirect(getProductController, {
       body: {
         ...basePayload,
         limit: SECTION_PAGE_SIZE,
         filters: { isHot: true },
       },
-      cache: "no-store",
     }),
   ]);
 
   const extractProducts = (result, applyCutoff = false) => {
     if (result.status !== "fulfilled") return [];
-    const payload = result.value;
+    const payload = result.value?.body;
     if (!payload) return [];
     
     const allFetched = payload.data?.products || payload.data?.items || payload.data || payload.products || [];
@@ -300,7 +292,7 @@ async function loadProducts() {
 
   const extractTotalCount = (result) => {
     if (result.status !== "fulfilled") return 0;
-    return Number(result.value?.totalCount) || 0;
+    return Number(result.value?.body?.totalCount) || 0;
   };
 
   return {
