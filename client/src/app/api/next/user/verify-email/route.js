@@ -17,7 +17,7 @@ export async function POST(request) {
     const result = await verifyEmailUserAction(json);
     return NextResponse.json(result.body, { status: result.status });
   } catch (error) {
-    console.error("POST /api/next/user/verify-email", error);
+    console.error("POST /api/next/user/verify-email", error?.stack || error?.message || String(error));
     return NextResponse.json(
       {
         message: error?.message || "Server error",

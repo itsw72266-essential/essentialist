@@ -115,7 +115,7 @@
 //       },
 //     });
 //   } catch (error) {
-//     console.error("getAdminDashboardController", error);
+//     console.error("getAdminDashboardController", error?.stack || error?.message || String(error));
 //     return response.status(500).json({
 //       message: error.message || "Unable to load admin dashboard summary.",
 //       success: false,
@@ -142,7 +142,7 @@
 //       data: enriched,
 //     });
 //   } catch (error) {
-//     console.error("getAllOrdersController", error);
+//     console.error("getAllOrdersController", error?.stack || error?.message || String(error));
 //     return response.status(500).json({
 //       message: error.message || "Unable to load orders.",
 //       success: false,
@@ -171,7 +171,7 @@
 //       data: enriched,
 //     });
 //   } catch (error) {
-//     console.error("getGuestOrdersController", error);
+//     console.error("getGuestOrdersController", error?.stack || error?.message || String(error));
 //     return response.status(500).json({
 //       message: error.message || "Unable to load guest orders.",
 //       success: false,
@@ -260,7 +260,7 @@
 //       data: formatted,
 //     });
 //   } catch (error) {
-//     console.error("markOrderDeliveredController", error);
+//     console.error("markOrderDeliveredController", error?.stack || error?.message || String(error));
 //     return response.status(500).json({
 //       message: error.message || "Unable to mark order as delivered.",
 //       success: false,
@@ -408,7 +408,7 @@ export async function getAdminDashboardController(request, response) {
       },
     });
   } catch (error) {
-    console.error("getAdminDashboardController", error);
+    console.error("getAdminDashboardController", error?.stack || error?.message || String(error));
     return response.status(500).json({
       message: error.message || "Unable to load admin dashboard summary.",
       success: false,
@@ -438,7 +438,7 @@ export async function getAllOrdersController(request, response) {
       data: enriched,
     });
   } catch (error) {
-    console.error("getAllOrdersController", error);
+    console.error("getAllOrdersController", error?.stack || error?.message || String(error));
     return response.status(500).json({
       message: error.message || "Unable to load orders.",
       success: false,
@@ -470,7 +470,7 @@ export async function getGuestOrdersController(request, response) {
       data: enriched,
     });
   } catch (error) {
-    console.error("getGuestOrdersController", error);
+    console.error("getGuestOrdersController", error?.stack || error?.message || String(error));
     return response.status(500).json({
       message: error.message || "Unable to load guest orders.",
       success: false,
@@ -566,7 +566,7 @@ export async function markOrderDeliveredController(request, response) {
       data: formatted,
     });
   } catch (error) {
-    console.error("markOrderDeliveredController", error);
+    console.error("markOrderDeliveredController", error?.stack || error?.message || String(error));
     return response.status(500).json({
       message: error.message || "Unable to mark order as delivered.",
       success: false,
@@ -615,7 +615,7 @@ export async function resendAdminOrderSummaryController(request, response) {
       data: formatted,
     });
   } catch (error) {
-    console.error("resendAdminOrderSummaryController", error);
+    console.error("resendAdminOrderSummaryController", error?.stack || error?.message || String(error));
     return response.status(500).json({
       success: false,
       error: true,

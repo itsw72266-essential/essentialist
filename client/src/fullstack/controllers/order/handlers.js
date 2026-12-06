@@ -939,7 +939,7 @@
 
 //     response.json({ received: true });
 //   } catch (error) {
-//     console.error("Stripe webhook error:", error);
+//     console.error("Stripe webhook error:", error?.stack || error?.message || String(error));
 //     response.status(500).json({
 //       received: false,
 //       error: true,
@@ -1250,7 +1250,7 @@ function runInBackground(label, task) {
   setImmediate(() => {
     Promise.resolve()
       .then(task)
-      .catch((error) => console.error(`[bg:${label}]`, error));
+      .catch((error) => console.error(`[bg:${label}]`, error?.stack || error?.message || String(error)));
   });
 }
 
@@ -2360,7 +2360,7 @@ export async function webhookStripe(request, response) {
 
     response.json({ received: true });
   } catch (error) {
-    console.error("Stripe webhook error:", error);
+    console.error("Stripe webhook error:", error?.stack || error?.message || String(error));
     response.status(500).json({
       received: false,
       error: true,

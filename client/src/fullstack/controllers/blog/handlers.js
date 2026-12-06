@@ -33,7 +33,7 @@ const safeInvalidateBlogCache = async () => {
   try {
     await invalidateCacheNamespaces(BLOG_CACHE_NAMESPACES);
   } catch (error) {
-    console.error("[blog] Cache invalidation error:", error);
+    console.error("[blog] Cache invalidation error:", error?.stack || error?.message || String(error));
   }
 };
 

@@ -36,7 +36,7 @@ export async function GET() {
       brands,
     });
   } catch (error) {
-    console.error("[sitemap-data]", error);
+    console.error("[sitemap-data]", error?.stack || error?.message || String(error));
     return NextResponse.json(
       { error: "Failed to fetch sitemap data" },
       { status: 500 },

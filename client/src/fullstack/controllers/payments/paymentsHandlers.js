@@ -25,7 +25,7 @@ function runInBackground(label, task) {
   setImmediate(() => {
     Promise.resolve()
       .then(task)
-      .catch((error) => console.error(`[bg:${label}]`, error));
+      .catch((error) => console.error(`[bg:${label}]`, error?.stack || error?.message || String(error)));
   });
 }
 
@@ -674,10 +674,10 @@ async function handlePaymentRequest(req, res, channel, customerType) {
       order: formatOrderForClient(updatedOrderWithProof),
     });
   } catch (err) {
-    console.error(`[Payunit:${channel}]`, err);
+    console.error(`[Payunit:${channel}]`, err?.stack || err?.message || String(err));
     if (pendingOrder?._id && !paymentInitialized) {
       await OrderModel.deleteOne({ _id: pendingOrder._id }).catch((error) =>
-        console.error("Failed to cleanup pending Payunit order:", error)
+        console.error("Failed to cleanup pending Payunit order:", error?.stack || error?.message || String(error))
       );
     }
     const statusCode = err.statusCode ?? 500;
@@ -789,7 +789,7 @@ export async function paymentsWebhook(req, res) {
     statusCustomFields =
       statusPayload?.custom_fields ?? statusPayload?.customFields ?? {};
   } catch (error) {
-    console.error("[Payunit:webhook status check]", error);
+    console.error("[Payunit:webhook status check]", error?.stack || error?.message || String(error));
     statusPayload = null;
   }
 
@@ -931,7 +931,7 @@ export async function paymentsGetTransactionStatus(req, res) {
     );
     res.json(status);
   } catch (err) {
-    console.error("[Payunit:status]", err);
+    console.error("[Payunit:status]", err?.stack || err?.message || String(err));
     res.status(500).json({ error: "Failed to fetch status" });
   }
 }
@@ -1015,7 +1015,7 @@ export async function paymentsGetOrderStatus(req, res) {
             }
           }
         } catch (error) {
-          console.error("[Payunit:order-status poll]", error);
+          console.error("[Payunit:order-status poll]", error?.stack || error?.message || String(error));
         }
       }
 
@@ -1106,7 +1106,7 @@ export async function paymentsGetGuestOrderStatus(req, res) {
             }
           }
         } catch (error) {
-          console.error("[Payunit:guest-order-status poll]", error);
+          console.error("[Payunit:guest-order-status poll]", error?.stack || error?.message || String(error));
         }
       }
 
@@ -1137,7 +1137,7 @@ export async function paymentsPostInvoice(req, res) {
     });
     res.json(invoice);
   } catch (err) {
-    console.error("[Payunit:invoice]", err);
+    console.error("[Payunit:invoice]", err?.stack || err?.message || String(err));
     res.status(500).json({ error: "Invoice creation failed" });
   }
 }
@@ -1151,7 +1151,7 @@ export async function paymentsGetInvoice(req, res) {
     const invoice = await client.invoice.getInvoice(req.params.invoiceId);
     res.json(invoice);
   } catch (err) {
-    console.error("[Payunit:get invoice]", err);
+    console.error("[Payunit:get invoice]", err?.stack || err?.message || String(err));
     res.status(500).json({ error: "Failed to fetch invoice" });
   }
 }
@@ -1181,7 +1181,7 @@ export async function paymentsPostDisburse(req, res) {
 
     res.json(disbursement);
   } catch (err) {
-    console.error("[Payunit:disburse]", err);
+    console.error("[Payunit:disburse]", err?.stack || err?.message || String(err));
     res.status(500).json({ error: "Disbursement failed" });
   }
 }

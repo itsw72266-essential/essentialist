@@ -24,7 +24,7 @@
 
 //     return response.json();
 //   } catch (error) {
-//     console.error(`Blog details error for slug "${slug}":`, error);
+//     console.error(`Blog details error for slug "${slug}":`, error?.stack || error?.message || String(error));
 //     return null;
 //   }
 // }
@@ -230,7 +230,7 @@ async function fetchBlog(slug, locale = "en") {
     return response.json()
   } catch (error) {
     if (isPrerenderFetchAbort(error)) return null
-    console.error(`Blog details error for slug "${slug}":`, error)
+    console.error(`Blog details error for slug "${slug}":`, error?.stack || error?.message || String(error))
     return null
   }
 }

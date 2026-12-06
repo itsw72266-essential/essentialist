@@ -39,7 +39,7 @@ const safeInvalidateCacheNamespaces = async (namespaces) => {
   try {
     await invalidateCacheNamespaces(namespaces);
   } catch (error) {
-    console.error("Cache invalidation error:", error);
+    console.error("Cache invalidation error:", error?.stack || error?.message || String(error));
   }
 };
 

@@ -12,7 +12,7 @@ export async function GET(request, context) {
     });
     return NextResponse.json(result.body, { status: result.status });
   } catch (e) {
-    console.error("GET /api/next/brand/[identifier]", e);
+    console.error("GET /api/next/brand/[identifier]", e?.stack || e?.message || String(e));
     return NextResponse.json(
       { message: e?.message || "Server error", error: true, success: false },
       { status: 500 }

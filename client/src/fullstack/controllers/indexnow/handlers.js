@@ -31,7 +31,7 @@ async function initKeyFile() {
       await fs.writeFile(keyNamedFilePath, key, "utf8");
     }
   } catch (error) {
-    console.error("Error initializing IndexNow key file:", error);
+    console.error("Error initializing IndexNow key file:", error?.stack || error?.message || String(error));
   }
 }
 
@@ -71,7 +71,7 @@ export async function indexNowSubmitUrlController(req, res) {
       })),
     });
   } catch (error) {
-    console.error("Error submitting URL to IndexNow:", error);
+    console.error("Error submitting URL to IndexNow:", error?.stack || error?.message || String(error));
     return res.status(500).json({
       success: false,
       message: "Failed to submit URL to IndexNow",
@@ -136,7 +136,7 @@ export async function indexNowSubmitUrlsController(req, res) {
       })),
     });
   } catch (error) {
-    console.error("Error submitting URLs to IndexNow:", error);
+    console.error("Error submitting URLs to IndexNow:", error?.stack || error?.message || String(error));
     return res.status(500).json({
       success: false,
       message: "Failed to submit URLs to IndexNow",
@@ -181,7 +181,7 @@ export async function indexNowNotifyContentChangeController(req, res) {
       })),
     });
   } catch (error) {
-    console.error("Error notifying content change to IndexNow:", error);
+    console.error("Error notifying content change to IndexNow:", error?.stack || error?.message || String(error));
     return res.status(500).json({
       success: false,
       message: "Failed to notify content change to IndexNow",
@@ -207,7 +207,7 @@ export async function indexNowRegenerateKeyController(req, res) {
     try {
       await fs.unlink(oldKeyNamedFilePath);
     } catch (error) {
-      console.warn("Could not delete old key file:", error);
+      console.warn("Could not delete old key file:", error?.stack || error?.message || String(error));
     }
 
     runtimeKey = newKey;
@@ -219,7 +219,7 @@ export async function indexNowRegenerateKeyController(req, res) {
       key: newKey,
     });
   } catch (error) {
-    console.error("Error regenerating IndexNow key:", error);
+    console.error("Error regenerating IndexNow key:", error?.stack || error?.message || String(error));
     return res.status(500).json({
       success: false,
       message: "Failed to regenerate IndexNow key",

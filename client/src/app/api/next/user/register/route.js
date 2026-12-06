@@ -23,7 +23,7 @@ export async function POST(request) {
     const result = await registerUserAction(json);
     return NextResponse.json(result.body, { status: result.status });
   } catch (error) {
-    console.error("POST /api/next/user/register", error);
+    console.error("POST /api/next/user/register", error?.stack || error?.message || String(error));
     return NextResponse.json(
       {
         message: error?.message || "Server error",

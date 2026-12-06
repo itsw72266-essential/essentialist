@@ -17,7 +17,7 @@ export async function PUT(request) {
     const result = await updateUserAction(request, json);
     return NextResponse.json(result.body, { status: result.status });
   } catch (error) {
-    console.error("PUT /api/next/user/update-user", error);
+    console.error("PUT /api/next/user/update-user", error?.stack || error?.message || String(error));
     return NextResponse.json(
       {
         message: error?.message || "Server error",

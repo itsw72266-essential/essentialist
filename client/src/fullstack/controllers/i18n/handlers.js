@@ -91,7 +91,7 @@ export async function backfillTranslationsController(request, response) {
       data: report,
     });
   } catch (error) {
-    console.error("backfillTranslationsController", error);
+    console.error("backfillTranslationsController", error?.stack || error?.message || String(error));
     return response.status(500).json({
       message: error.message || "Backfill failed",
       success: false,

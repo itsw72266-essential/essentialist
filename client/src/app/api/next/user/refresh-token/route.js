@@ -32,7 +32,7 @@ export async function POST(request) {
     }
     return res;
   } catch (error) {
-    console.error("POST /api/next/user/refresh-token", error);
+    console.error("POST /api/next/user/refresh-token", error?.stack || error?.message || String(error));
     return NextResponse.json(
       {
         message: error?.message || "Server error",

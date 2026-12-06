@@ -23,7 +23,7 @@ export async function PUT(request) {
     const result = await verifyForgotPasswordOtpUserAction(json);
     return NextResponse.json(result.body, { status: result.status });
   } catch (error) {
-    console.error("PUT /api/next/user/verify-forgot-password-otp", error);
+    console.error("PUT /api/next/user/verify-forgot-password-otp", error?.stack || error?.message || String(error));
     return NextResponse.json(
       {
         message: error?.message || "Server error",

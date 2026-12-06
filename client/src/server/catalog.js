@@ -63,7 +63,7 @@ export const getCategories = cache(async () => {
 
     return sortByName(toArray(response))
   } catch (error) {
-    console.error('getCategories error:', error)
+    console.error('getCategories error:', error?.stack || error?.message || String(error))
     return []
   }
 })
@@ -87,7 +87,7 @@ export const getSubCategories = cache(async () => {
 
     return sortByName(toArray(response))
   } catch (error) {
-    console.error('getSubCategories error:', error)
+    console.error('getSubCategories error:', error?.stack || error?.message || String(error))
     return []
   }
 })
@@ -122,7 +122,7 @@ export const getProductsByCategoryId = cache(async (categoryId) => {
 
     return toArray(response)
   } catch (error) {
-    console.error(`getProductsByCategoryId error for ${categoryId}:`, error)
+    console.error(`getProductsByCategoryId error for ${categoryId}:`, error?.stack || error?.message || String(error))
     return []
   }
 })
@@ -171,7 +171,7 @@ export async function getNavigationSnapshot() {
       generatedAt,
     }
   } catch (error) {
-    console.error('getNavigationSnapshot error:', error)
+    console.error('getNavigationSnapshot error:', error?.stack || error?.message || String(error))
     return {
       categories: [],
       subCategories: [],

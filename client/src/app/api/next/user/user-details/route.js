@@ -7,7 +7,7 @@ export async function GET(request) {
     const result = await userDetailsAction(request);
     return NextResponse.json(result.body, { status: result.status });
   } catch (error) {
-    console.error("GET /api/next/user/user-details", error);
+    console.error("GET /api/next/user/user-details", error?.stack || error?.message || String(error));
     return NextResponse.json(
       {
         message: error?.message || "Server error",

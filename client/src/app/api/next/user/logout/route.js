@@ -10,7 +10,7 @@ export async function GET(request) {
     clearAuthCookiesOnResponse(res);
     return res;
   } catch (error) {
-    console.error("GET /api/next/user/logout", error);
+    console.error("GET /api/next/user/logout", error?.stack || error?.message || String(error));
     return NextResponse.json(
       {
         message: error?.message || "Server error",
