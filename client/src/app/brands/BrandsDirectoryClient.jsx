@@ -1172,7 +1172,13 @@ function aggregateBrandStats(brands = [], productRows = []) {
 
   return (Array.isArray(brands) ? brands : []).map((brand) => {
     const slug = brand.slug || createBrandSlug(brand.name || brand.title || brand._id || '')
-    const apiMetrics = brand.metrics || {}
+    // getBrandsController returns productCount/avgPrice flat on the brand
+    // object, not a nested `metrics` object — fall back to those field names
+    // directly so brand cards don't always show 0 products.
+    const apiMetrics = brand.metrics || {
+      totalProducts: brand.productCount,
+      avgSellingPrice: brand.avgPrice,
+    }
     const aggregated = statsMap.get(slug) || createEmptyStats()
 
     const totalProducts =
