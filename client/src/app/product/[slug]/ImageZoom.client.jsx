@@ -23,6 +23,7 @@ export default function ImageZoom({
   const containerRef = useRef(null);
   const [isActive, setIsActive] = useState(false);
   const [bgPos, setBgPos] = useState("center");
+  const [lensRect, setLensRect] = useState({ left: 0, top: 0, size: 0 });
   const [imgNatural, setImgNatural] = useState({ w: width, h: height });
 
   useEffect(() => {
@@ -46,8 +47,17 @@ export default function ImageZoom({
       const y = ((clientY - rect.top) / rect.height) * 100;
       const clamp = (v) => Math.max(0, Math.min(100, v));
       setBgPos(`${clamp(x)}% ${clamp(y)}%`);
+
+      const lensSize = rect.width / zoom;
+      const rawLeft = clientX - rect.left - lensSize / 2;
+      const rawTop = clientY - rect.top - lensSize / 2;
+      setLensRect({
+        left: Math.max(0, Math.min(rect.width - lensSize, rawLeft)),
+        top: Math.max(0, Math.min(rect.height - lensSize, rawTop)),
+        size: lensSize,
+      });
     },
-    [isActive],
+    [isActive, zoom],
   );
 
   const onEnter = () => setIsActive(true);
@@ -72,7 +82,7 @@ export default function ImageZoom({
   return (
     <div
       ref={containerRef}
-      className={`relative h-full w-full min-h-0 overflow-hidden rounded-lg bg-white ${className}`}
+      className={`relative h-full w-full min-h-0 ${className}`}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       onMouseMove={handleMove}
@@ -84,50 +94,67 @@ export default function ImageZoom({
       aria-label={alt}
       tabIndex={0}
     >
-      <div
-        className="absolute inset-0 flex items-center justify-center overflow-hidden"
-        style={{
-          transform: isActive ? `scale(${hoverScale})` : "scale(1)",
-          transition: "transform 160ms ease",
-        }}
-      >
-        <Image
-          src={src}
-          alt={alt}
-          width={width}
-          height={height}
-          className="max-h-full max-w-full h-auto w-auto object-contain"
-          priority={priority}
-          loading={resolvedLoading}
-          fetchPriority={fetchPriority}
-          sizes={sizes}
-          quality={quality}
-          placeholder={placeholder}
-          blurDataURL={blurDataURL}
-          decoding={decoding}
-        />
+      <div className="absolute inset-0 overflow-hidden rounded-lg bg-white">
+        <div
+          className="absolute inset-0 flex items-center justify-center overflow-hidden"
+          style={{
+            transform: isActive ? `scale(${hoverScale})` : "scale(1)",
+            transition: "transform 160ms ease",
+          }}
+        >
+          <Image
+            src={src}
+            alt={alt}
+            width={width}
+            height={height}
+            className="max-h-full max-w-full h-auto w-auto object-contain"
+            priority={priority}
+            loading={resolvedLoading}
+            fetchPriority={fetchPriority}
+            sizes={sizes}
+            quality={quality}
+            placeholder={placeholder}
+            blurDataURL={blurDataURL}
+            decoding={decoding}
+          />
+        </div>
       </div>
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        style={{ zIndex: 1 }}
-      >
+      {/* Lens: highlights the region being magnified, on the thumbnail itself */}
+      {isActive && (
         <div
-          className="absolute inset-0"
+          aria-hidden="true"
+          className="pointer-events-none absolute hidden rounded border-2 border-pink-400 lg:block"
           style={{
-            opacity: isActive ? 1 : 0,
-            transition: "opacity 140ms ease",
+            left: lensRect.left,
+            top: lensRect.top,
+            width: lensRect.size,
+            height: lensRect.size,
+            zIndex: 2,
+            backgroundColor: "rgba(244, 114, 182, 0.18)",
+            backgroundImage:
+              "radial-gradient(rgba(255,255,255,0.9) 1px, transparent 1.2px)",
+            backgroundSize: "6px 6px",
+          }}
+        />
+      )}
+
+      {/* Side zoom panel: shows the magnified image outside/beside the thumbnail (desktop only) */}
+      {isActive && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 z-30 hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl lg:block"
+          style={{
+            left: "calc(100% + 1rem)",
+            width: "100%",
+            height: "100%",
             backgroundImage: `url(${src})`,
             backgroundRepeat: "no-repeat",
             backgroundPosition: bgPos,
             backgroundSize: bgSize,
-            filter: isActive
-              ? "drop-shadow(0 6px 16px rgba(0,0,0,0.18))"
-              : "none",
           }}
         />
-      </div>
+      )}
 
       <div
         className="pointer-events-none absolute bottom-2 right-2 hidden rounded-md bg-black/55 px-2 py-1 text-[11px] leading-4 text-white md:block"

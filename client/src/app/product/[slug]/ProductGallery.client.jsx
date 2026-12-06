@@ -262,7 +262,7 @@ export default function ProductGallery({ images = [], productName = "" }) {
 
   return (
     <div className="w-full">
-      <div className="zoomable relative aspect-square w-full max-h-[min(80vh,720px)] overflow-hidden rounded-lg bg-white shadow-sm border border-slate-100">
+      <div className="zoomable relative z-10 aspect-square w-full max-h-[min(80vh,720px)] rounded-lg bg-white shadow-sm border border-slate-100">
         <ImageZoomWrapper
           src={currentSrc}
           alt={mainImageAlt}

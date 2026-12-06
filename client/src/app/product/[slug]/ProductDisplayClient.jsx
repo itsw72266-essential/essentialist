@@ -370,15 +370,15 @@ export default function ProductDisplayClient({
     <main className="container mx-auto p-4 pb-4 text-slate-900 font-medium">
       <Breadcrumbs items={breadcrumbItems} />
 
-      <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
-        <div className="relative min-w-0">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_auto] lg:gap-x-10 lg:gap-y-6">
+        <div className="relative min-w-0 lg:col-start-1 lg:row-start-1">
           <div className="absolute left-2 top-2 z-10">
             <span className="bg-pink-500 text-white text-[10px] font-bold px-2 py-1 rounded shadow-sm uppercase">{t("product.bestseller")}</span>
           </div>
           <ProductGallery images={images} productName={productName} />
         </div>
 
-        <aside className="space-y-6">
+        <div className="space-y-6 lg:col-start-1 lg:row-start-2">
           <Badge />
           <h1 className="text-xl font-bold lg:text-3xl leading-tight break-words">{productName}</h1>
           <RatingSummary
@@ -386,14 +386,43 @@ export default function ProductDisplayClient({
             productName={productName}
           />
           <Divider />
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <PriceBlock label={t("product.bulkPrice")} amount={pricewithDiscount(productData.bulkPrice ?? productData.price, productData.discount ?? 0)} baseAmount={productData.bulkPrice ?? productData.price} discount={productData.discount} />
-            <PriceBlock label={t("product.sellingPrice")} amount={pricewithDiscount(productData.price, productData.discount ?? 0)} baseAmount={productData.price} discount={productData.discount} />
-            <div className="flex-none shadow-[0_0_12px_rgba(244,114,182,0.4)] rounded-lg"><AddToCartButton data={productData} /></div>
+          <PriceBlock label={t("product.bulkPrice")} amount={pricewithDiscount(productData.bulkPrice ?? productData.price, productData.discount ?? 0)} baseAmount={productData.bulkPrice ?? productData.price} discount={productData.discount} />
+        </div>
+
+        <aside className="lg:row-span-2 lg:col-start-2">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+            <PriceBlock label={t("product.sellingPrice")} amount={pricewithDiscount(productData.price, productData.discount ?? 0)} baseAmount={productData.price} discount={productData.discount} size="lg" />
+
+            <div className="flex items-center gap-2 text-emerald-700 text-sm font-semibold">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              {t("product.inStock", "In Stock")}
+            </div>
+
+            <div className="shadow-[0_0_12px_rgba(244,114,182,0.4)] rounded-lg w-full [&>div]:w-full [&_button]:w-full">
+              <AddToCartButton data={productData} />
+            </div>
+
+            <div className="flex items-center gap-2 bg-pink-50 border border-pink-100 p-2.5 rounded text-xs text-pink-800 font-semibold">
+              <span>✓ {t("product.authentic")}</span>
+            </div>
+
+            <Divider />
+
+            <dl className="space-y-2 text-xs text-slate-600">
+              <div className="flex justify-between gap-3">
+                <dt className="text-slate-400">{t("product.soldBy", "Sold by")}</dt>
+                <dd className="font-medium text-slate-700 text-right">Essentialist Makeup Store</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-slate-400">{t("product.payment", "Payment")}</dt>
+                <dd className="font-medium text-slate-700">{t("product.secureTransaction", "Secure transaction")}</dd>
+              </div>
+            </dl>
           </div>
-          <div className="flex items-center gap-2 bg-pink-50 border border-pink-100 p-2.5 rounded text-xs text-pink-800 font-semibold"><span>✓ {t("product.authentic")}</span></div>
-          <Divider />
-          <WhyShopWithUs />
+
+          <div className="mt-4">
+            <WhyShopWithUs />
+          </div>
         </aside>
       </div>
 
@@ -467,8 +496,9 @@ function RatingSummary({ reviewStats, productName }) {
     </div>
   );
 }
-function PriceBlock({ label, amount, baseAmount, discount }) {
-  return <div className="flex flex-col gap-1"><h2 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-widest">{label}</h2><span className="text-xl font-bold text-slate-900 sm:text-2xl">{FCFA(amount)}</span>{discount > 0 && <div className="flex items-center gap-1 text-[10px]"><span className="text-slate-400 line-through">{FCFA(baseAmount)}</span><span className="text-pink-500 font-bold">-{discount}%</span></div>}</div>;
+function PriceBlock({ label, amount, baseAmount, discount, size = "md" }) {
+  const amountClass = size === "lg" ? "text-3xl sm:text-4xl" : "text-xl sm:text-2xl";
+  return <div className="flex flex-col gap-1"><h2 className="text-[10px] font-extrabold uppercase text-slate-400 tracking-widest">{label}</h2><span className={`${amountClass} font-bold text-slate-900`}>{FCFA(amount)}</span>{discount > 0 && <div className="flex items-center gap-1 text-[10px]"><span className="text-slate-400 line-through">{FCFA(baseAmount)}</span><span className="text-pink-500 font-bold">-{discount}%</span></div>}</div>;
 }
 function DescriptionBlock({ product }) {
   const { t } = useTranslation();
