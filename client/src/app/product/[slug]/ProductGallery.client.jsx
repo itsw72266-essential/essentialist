@@ -288,7 +288,7 @@ export default function ProductGallery({ images = [], productName = "" }) {
           </div>
         </div>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 lg:max-w-[420px]">
           <div className="zoomable relative z-10 aspect-square w-full max-h-[min(80vh,720px)] rounded-lg bg-white shadow-sm border border-slate-100">
             <ImageZoomWrapper
               src={currentSrc}
