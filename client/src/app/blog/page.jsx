@@ -9,6 +9,8 @@ import Link from "next/link"
 import { cookies } from "next/headers"
 import BlogListingHeader from "./BlogListingHeader.client"
 import BlogListingEmpty from "./BlogListingEmpty.client"
+import { callControllerDirect } from "@/fullstack/lib/invokeController"
+import { getBlogListController } from "@/fullstack/controllers/blog/handlers"
 
 // --- Configuration ---
 const BUSINESS_CONFIG = {
@@ -20,13 +22,6 @@ const BUSINESS_CONFIG = {
   country: "Cameroon",
   countryCode: "CM",
 }
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  process.env.API_URL ||
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  process.env.SITE_URL ||
-  "http://localhost:3000"
 
 import { getStaticPageMetadata } from "@/lib/seo/staticPages";
 import { getServerLocale } from "@/lib/seo/serverLocale";
@@ -54,28 +49,27 @@ async function fetchBlogs(page = 1, locale = "en") {
         cookieStore.get("essentialist_lang")?.value?.split("-")[0] || "en"
     }
 
-    const url = new URL("/api/next/blog/list", API_BASE_URL)
-    url.searchParams.set("status", "published")
-    url.searchParams.set("limit", "12")
-    url.searchParams.set("page", page.toString())
-    url.searchParams.set("sort", "newest")
-
-    const response = await fetch(url.toString(), {
-      headers: {
-        "Accept-Language": resolvedLocale,
-        "X-Locale": resolvedLocale,
+    const { status, body } = await callControllerDirect(getBlogListController, {
+      query: {
+        status: "published",
+        limit: "12",
+        page: page.toString(),
+        sort: "newest",
       },
-      next: { revalidate: 120 },
+      headers: {
+        "accept-language": resolvedLocale,
+        "x-locale": resolvedLocale,
+      },
     })
 
-    if (!response.ok) {
-      console.error("Failed to load blogs:", response.status, response.statusText)
+    if (status >= 400) {
+      console.error("Failed to load blogs:", status, body?.message)
       return { data: [], totalPages: 1, currentPage: 1 }
     }
 
-    return response.json()
+    return body
   } catch (error) {
-    console.error("Blog list error:", error)
+    console.error("Blog list error:", error?.stack || error?.message || String(error))
     return { data: [], totalPages: 1, currentPage: 1 }
   }
 }

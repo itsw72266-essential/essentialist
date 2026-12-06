@@ -897,7 +897,7 @@ import { unstable_cache, cacheLife, cacheTag } from "next/cache"
 import ProductDisplayClient from "./ProductDisplayClient"
 import ProductRecommendationsLazy from "./ProductRecommendationsLazy.client"
 import { pricewithDiscount } from "../../../utils/PriceWithDiscount"
-import { fetchProduct, fetchReviewStats } from "./queries"
+import { fetchProductDirect as fetchProduct, fetchReviewStatsDirect as fetchReviewStats } from "./queries.server"
 import { getServerLocale } from "@/lib/seo/serverLocale"
 import {
   buildProductAlternates,

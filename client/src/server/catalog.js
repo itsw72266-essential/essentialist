@@ -3,9 +3,11 @@
 
 import { cache } from 'react'
 import { cacheLife, cacheTag } from 'next/cache'
-import SummaryApi, { baseURL, callSummaryApi } from '@/backend/contracts/summaryApi'
+import { callControllerDirect } from '@/fullstack/lib/invokeController'
+import { getCategoryController } from '@/fullstack/controllers/category/handlers'
+import { getSubCategoryController } from '@/fullstack/controllers/subcategory/handlers'
+import { getProductByCategory } from '@/fullstack/controllers/product/handlers'
 
-const API_AVAILABLE = Boolean(baseURL)
 const DEFAULT_CACHE_MINUTES = 5
 const FALLBACK_TIMESTAMP = () => new Date().toISOString()
 
@@ -49,17 +51,8 @@ export const getCategories = cache(async () => {
   cacheLife('minutes', DEFAULT_CACHE_MINUTES)
   cacheTag('categories')
 
-  if (!API_AVAILABLE) {
-    console.warn('getCategories: NEXT_PUBLIC_API_URL not configured; returning []')
-    return []
-  }
-
   try {
-    const response = await callSummaryApi(SummaryApi.getCategory, {
-      cache: 'no-store',
-      next: { tags: ['categories'] },
-      timeout: 12_000,
-    })
+    const { body: response } = await callControllerDirect(getCategoryController)
 
     return sortByName(toArray(response))
   } catch (error) {
@@ -72,18 +65,8 @@ export const getSubCategories = cache(async () => {
   cacheLife('minutes', DEFAULT_CACHE_MINUTES)
   cacheTag('subcategories')
 
-  if (!API_AVAILABLE) {
-    console.warn('getSubCategories: NEXT_PUBLIC_API_URL not configured; returning []')
-    return []
-  }
-
   try {
-    const response = await callSummaryApi(SummaryApi.getSubCategory, {
-      payload: {},
-      cache: 'no-store',
-      next: { tags: ['subcategories'] },
-      timeout: 12_000,
-    })
+    const { body: response } = await callControllerDirect(getSubCategoryController)
 
     return sortByName(toArray(response))
   } catch (error) {
@@ -96,24 +79,14 @@ export const getProductsByCategoryId = cache(async (categoryId) => {
   cacheLife('minutes', DEFAULT_CACHE_MINUTES)
   cacheTag(`products-${categoryId}`)
 
-  if (!API_AVAILABLE) {
-    console.warn(
-      `getProductsByCategoryId: API unavailable during build; skipping fetch for ${categoryId}`
-    )
-    return []
-  }
-
   if (!categoryId) {
     console.warn('getProductsByCategoryId called without a valid categoryId')
     return []
   }
 
   try {
-    const response = await callSummaryApi(SummaryApi.getProductByCategory, {
-      payload: { id: categoryId },
-      cache: 'no-store',
-      next: { tags: [`products-${categoryId}`] },
-      timeout: 12_000,
+    const { body: response } = await callControllerDirect(getProductByCategory, {
+      body: { id: categoryId },
     })
 
     if (response?.success && Array.isArray(response?.data)) {

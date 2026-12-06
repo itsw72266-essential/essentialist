@@ -47,6 +47,31 @@ async function runHandler(handler, finalReq) {
   return res.getResult();
 }
 
+/**
+ * Runs a controller directly, in-process — no HTTP involved. Use this from
+ * Server Components / server-side data helpers instead of fetch()-ing this
+ * app's own `/api/next/*` routes.
+ *
+ * A Server Component's data fetch that calls `fetch("https://this-same-
+ * domain/api/next/...")` is a self-fetch: the Worker serving the original
+ * page request opens a new HTTP connection back to its own public hostname
+ * from inside itself. Cloudflare's edge doesn't special-case this as a fast
+ * in-process shortcut — it's a real loopback subrequest, and in production
+ * it reliably comes back as a 522 ("connection timed out"), breaking every
+ * page that depends on it (category/subcategory listings, product detail,
+ * blog detail, home page carousels). Calling the controller directly here
+ * goes through the exact same Durable Object RPC path `runHandler` already
+ * uses for ordinary Route Handler requests, just without a Request object
+ * to parse — the caller passes plain query/body/params directly.
+ */
+export async function callControllerDirect(
+  handler,
+  { method = "GET", body = {}, query = {}, params = {}, headers = {}, cookies = {} } = {},
+) {
+  const req = { method, url: "", body, query, headers, params, cookies };
+  return runHandler(handler, req);
+}
+
 export function createExpressLikeRequest(nextRequest, parsedBody = {}, routeParams = {}) {
   const url = new URL(nextRequest.url);
   const headers = {};

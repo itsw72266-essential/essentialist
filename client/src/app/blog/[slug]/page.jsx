@@ -173,14 +173,14 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import sanitizeHtml from "sanitize-html"
-import { getServerSideApiBaseUrl } from "@/lib/serverApiOrigin"
 import { getServerLocale } from "@/lib/seo/serverLocale"
 import { cacheLife, cacheTag } from "next/cache"
 import { buildBlogArticleMetadata } from "@/lib/seo/catalogMetadata"
-import { localeRequestHeaders } from "@/lib/seo/serverFetch"
 import Breadcrumbs from "@/components/seo/Breadcrumbs.client"
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd"
 import { homeBreadcrumbItem } from "@/lib/seo/breadcrumbs"
+import { callControllerDirect } from "@/fullstack/lib/invokeController"
+import { getBlogBySlugController } from "@/fullstack/controllers/blog/handlers"
 
 // --- Configuration ---
 const BUSINESS_CONFIG = {
@@ -194,14 +194,6 @@ const BUSINESS_CONFIG = {
   countryCode: "CM",
 }
 
-const API_BASE_URL =
-  getServerSideApiBaseUrl() ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  process.env.API_URL ||
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  process.env.SITE_URL ||
-  "http://localhost:3000"
-
 function isPrerenderFetchAbort(error) {
   const digest = error?.digest
   if (digest === "HANGING_PROMISE_REJECTION") return true
@@ -214,20 +206,20 @@ function isPrerenderFetchAbort(error) {
  */
 async function fetchBlog(slug, locale = "en") {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/next/blog/${slug}`, {
-      headers: localeRequestHeaders(locale),
-      next: { revalidate: 120 },
+    const { status, body } = await callControllerDirect(getBlogBySlugController, {
+      params: { slug },
+      headers: { "accept-language": locale },
     })
 
-    if (response.status === 404) {
+    if (status === 404) {
       return null
     }
 
-    if (!response.ok) {
-      throw new Error(`Failed to fetch blog: ${response.statusText}`)
+    if (status >= 400) {
+      throw new Error(`Failed to fetch blog: ${body?.message || status}`)
     }
 
-    return response.json()
+    return body
   } catch (error) {
     if (isPrerenderFetchAbort(error)) return null
     console.error(`Blog details error for slug "${slug}":`, error?.stack || error?.message || String(error))
