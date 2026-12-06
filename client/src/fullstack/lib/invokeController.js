@@ -54,7 +54,12 @@ export function createExpressLikeRequest(nextRequest, parsedBody = {}, routePara
     headers[key.toLowerCase()] = value;
   });
   const cookieHeader = nextRequest.headers.get("cookie") || "";
-  const cookies = parseCookie(cookieHeader);
+  // `cookie`'s parse() returns a null-prototype object (Object.create(null)).
+  // structuredClone and JSON.stringify both tolerate that, but the Durable
+  // Object RPC serializer used by MongoDBConnection does not — it rejects
+  // it with "DataCloneError: Could not serialize object of type". Spreading
+  // into a plain object keeps the same keys/values with a normal prototype.
+  const cookies = { ...parseCookie(cookieHeader) };
   return {
     method: nextRequest.method,
     url: nextRequest.url,
