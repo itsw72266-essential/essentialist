@@ -377,15 +377,15 @@ export default function ProductDisplayClient({
     <main className="container mx-auto p-4 pb-4 text-slate-900 font-medium">
       <Breadcrumbs items={breadcrumbItems} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_auto] lg:gap-x-10 lg:gap-y-6">
-        <div className="relative min-w-0 lg:col-start-1 lg:row-start-1">
+      <div className="grid gap-6 lg:grid-cols-[440px_minmax(0,1fr)_340px] lg:items-start lg:gap-x-8 lg:gap-y-0">
+        <div className="relative min-w-0 lg:col-start-1">
           <div className="absolute left-2 top-2 z-10">
             <span className="bg-pink-500 text-white text-[10px] font-bold px-2 py-1 rounded shadow-sm uppercase">{t("product.bestseller")}</span>
           </div>
           <ProductGallery images={images} productName={productName} />
         </div>
 
-        <div className="space-y-6 lg:col-start-1 lg:row-start-2">
+        <div className="space-y-6 lg:col-start-2">
           <Badge />
           <h1 className="text-xl font-bold lg:text-3xl leading-tight break-words">{productName}</h1>
           {shortDescription && (
@@ -418,7 +418,7 @@ export default function ProductDisplayClient({
           )}
         </div>
 
-        <aside className="lg:row-span-2 lg:col-start-2">
+        <aside className="lg:col-start-3">
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
             <PriceBlock label={t("product.sellingPrice")} amount={pricewithDiscount(productData.price, productData.discount ?? 0)} baseAmount={productData.price} discount={productData.discount} size="lg" />
 
