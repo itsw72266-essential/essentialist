@@ -21,11 +21,18 @@ export function realIpFromNextRequest(request) {
 
 async function incrementHits(key, windowSeconds) {
   if (isRedisAvailable && typeof redisClient.incr === "function") {
-    const hits = await redisClient.incr(key);
-    if (hits === 1 && typeof redisClient.expire === "function") {
-      await redisClient.expire(key, windowSeconds);
+    try {
+      const hits = await redisClient.incr(key);
+      if (hits === 1 && typeof redisClient.expire === "function") {
+        await redisClient.expire(key, windowSeconds);
+      }
+      return hits;
+    } catch (error) {
+      // Redis is configured but unreachable right now (network blip, Upstash
+      // outage) — degrade to the in-memory fallback below rather than
+      // letting this throw block every request through this limiter.
+      console.error("[rateLimiterMemory] Redis incr failed, falling back to memory:", error?.stack || error?.message || String(error));
     }
-    return hits;
   }
 
   const bucket = memoryBuckets.get(key) || {
@@ -48,8 +55,12 @@ async function incrementHits(key, windowSeconds) {
 
 async function setBlocked(key, blockSeconds) {
   if (isRedisAvailable && typeof redisClient.set === "function") {
-    await redisClient.set(`${key}:blocked`, "1", { ex: blockSeconds });
-    return;
+    try {
+      await redisClient.set(`${key}:blocked`, "1", { ex: blockSeconds });
+      return;
+    } catch (error) {
+      console.error("[rateLimiterMemory] Redis set failed, falling back to memory:", error?.stack || error?.message || String(error));
+    }
   }
   const bucket = memoryBuckets.get(key) || {};
   bucket.blockedUntil = Date.now() + blockSeconds * 1000;
@@ -58,8 +69,12 @@ async function setBlocked(key, blockSeconds) {
 
 async function isBlocked(key) {
   if (isRedisAvailable && typeof redisClient.get === "function") {
-    const blocked = await redisClient.get(`${key}:blocked`);
-    return Boolean(blocked);
+    try {
+      const blocked = await redisClient.get(`${key}:blocked`);
+      return Boolean(blocked);
+    } catch (error) {
+      console.error("[rateLimiterMemory] Redis get failed, falling back to memory:", error?.stack || error?.message || String(error));
+    }
   }
   const bucket = memoryBuckets.get(key);
   if (!bucket?.blockedUntil) return false;
