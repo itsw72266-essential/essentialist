@@ -467,42 +467,46 @@ const Header = () => {
                 </div>
             </div>
 
-            <div className={`fixed top-0 left-0 w-full h-screen z-50 bg-opacity-80 transition-transform duration-300 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"} flex overflow-y-auto bg-black`} style={{ backdropFilter: 'blur(5px)' }}>
-                <div className="bg-black text-black h-full flex flex-col overflow-y-auto" style={{ width: '80%', maxWidth: '22rem' }}>
-                    <div className="flex justify-between items-center px-4 py-3 border-b border-gray-100 sticky top-0 bg-white z-10">
-                        <Link prefetch={linkPrefetch} href={localizePath("/", pathLocale)} onClick={() => setMobileMenuOpen(false)}>
-                            <Image src="/assets/logo.jpg" width={120} height={60} alt="logo" style={{ maxWidth: "100%", objectFit: "contain", height: "auto" }} priority={true} unoptimized={true} />
-                        </Link>
-                        <button className="text-black" onClick={() => setMobileMenuOpen(false)}><RiCloseLine size={30} /></button>
-                    </div>
-                    <div className="block bg-white text-black font-bold">
-                        <ul className="flex flex-col">
-                            {navLinks.map(link => (
-                                <li key={link.path} className="border-b border-gray-700">
-                                    <Link prefetch={linkPrefetch} href={localizePath(link.path, pathLocale)} className="block text-black px-4 py-4 hover:text-purple-400 transition-colors" onClick={() => setMobileMenuOpen(false)}>{link.title}</Link>
-                                </li>
-                            ))}
-                            <li ref={offersDropdownMobileRef} className="relative border-b border-gray-700">
-                                <button className="w-full flex items-center justify-between px-4 py-4 text-black hover:text-pink-400 focus:outline-none transition-colors" onClick={() => setOffersDropdownMobileOpen((open) => !open)} type="button">
-                                    {t('header.salesOffers')}
-                                    <GoTriangleDown className={`ml-2 transform transition-transform ${offersDropdownMobileOpen ? 'rotate-180' : ''}`} />
-                                </button>
-                                {offersDropdownMobileOpen && (
-                                    <div className="bg-white rounded shadow-lg text-black mt-1 absolute left-4 w-40 z-50">
-                                        <Link prefetch={linkPrefetch} href={localizePath("/offers", pathLocale)} className="block px-4 py-2 hover:bg-pink-50 hover:text-pink-700 transition-colors" onClick={() => { setOffersDropdownMobileOpen(false); setMobileMenuOpen(false); }}>{t('header.offers')}</Link>
-                                        <Link prefetch={linkPrefetch} href={localizePath("/clearance", pathLocale)} className="block px-4 py-2 hover:bg-pink-50 hover:text-pink-700 transition-colors" onClick={() => { setOffersDropdownMobileOpen(false); setMobileMenuOpen(false); }}>{t('header.clearance')}</Link>
-                                    </div>
-                                )}
-                            </li>
-                        </ul>
-                    </div>
-                    {mobileMenuOpen && showSidebar && (
-                        <div className="border-b border-purple-800">
-                            <SideBar isMobile={true} onNavigate={handleMobileMenuNavigate} />
-                        </div>
-                    )}
+            <div
+                className={`fixed inset-0 z-50 bg-black transition-opacity duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${mobileMenuOpen ? "opacity-20" : "opacity-0 pointer-events-none"}`}
+                onClick={() => setMobileMenuOpen(false)}
+            />
+            <div
+                className={`fixed top-0 left-0 h-screen z-50 flex flex-col overflow-y-auto bg-white text-black shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"}`}
+                style={{ width: '80%', maxWidth: '22rem' }}
+            >
+                <div className="flex justify-between items-center px-4 py-3 border-b border-gray-100 sticky top-0 bg-white z-10">
+                    <Link prefetch={linkPrefetch} href={localizePath("/", pathLocale)} onClick={() => setMobileMenuOpen(false)}>
+                        <Image src="/assets/logo.jpg" width={120} height={60} alt="logo" style={{ maxWidth: "100%", objectFit: "contain", height: "auto" }} priority={true} unoptimized={true} />
+                    </Link>
+                    <button className="text-black" onClick={() => setMobileMenuOpen(false)}><RiCloseLine size={30} /></button>
                 </div>
-                <div className="flex-1" onClick={() => setMobileMenuOpen(false)} style={{ touchAction: 'none' }} />
+                <div className="block bg-white text-black font-bold">
+                    <ul className="flex flex-col">
+                        {navLinks.map(link => (
+                            <li key={link.path} className="border-b border-gray-700">
+                                <Link prefetch={linkPrefetch} href={localizePath(link.path, pathLocale)} className="block text-black px-4 py-4 hover:text-purple-400 transition-colors" onClick={() => setMobileMenuOpen(false)}>{link.title}</Link>
+                            </li>
+                        ))}
+                        <li ref={offersDropdownMobileRef} className="relative border-b border-gray-700">
+                            <button className="w-full flex items-center justify-between px-4 py-4 text-black hover:text-pink-400 focus:outline-none transition-colors" onClick={() => setOffersDropdownMobileOpen((open) => !open)} type="button">
+                                {t('header.salesOffers')}
+                                <GoTriangleDown className={`ml-2 transform transition-transform ${offersDropdownMobileOpen ? 'rotate-180' : ''}`} />
+                            </button>
+                            {offersDropdownMobileOpen && (
+                                <div className="bg-white rounded shadow-lg text-black mt-1 absolute left-4 w-40 z-50">
+                                    <Link prefetch={linkPrefetch} href={localizePath("/offers", pathLocale)} className="block px-4 py-2 hover:bg-pink-50 hover:text-pink-700 transition-colors" onClick={() => { setOffersDropdownMobileOpen(false); setMobileMenuOpen(false); }}>{t('header.offers')}</Link>
+                                    <Link prefetch={linkPrefetch} href={localizePath("/clearance", pathLocale)} className="block px-4 py-2 hover:bg-pink-50 hover:text-pink-700 transition-colors" onClick={() => { setOffersDropdownMobileOpen(false); setMobileMenuOpen(false); }}>{t('header.clearance')}</Link>
+                                </div>
+                            )}
+                        </li>
+                    </ul>
+                </div>
+                {mobileMenuOpen && showSidebar && (
+                    <div className="border-b border-purple-800">
+                        <SideBar isMobile={true} onNavigate={handleMobileMenuNavigate} />
+                    </div>
+                )}
             </div>
             {openCartSection && <DisplayCartItem close={() => setOpenCartSection(false)} />}
         </header>
