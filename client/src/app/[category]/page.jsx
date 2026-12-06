@@ -672,7 +672,6 @@
 // src/app/[category]/page.jsx
 import { notFound } from 'next/navigation';
 import { cacheLife, cacheTag } from 'next/cache';
-import SummaryApi, { baseURL } from '@/backend/contracts/summaryApi';
 import CategoryPageContent from './CategoryPageContent.client';
 import { getServerLocale } from '@/lib/seo/serverLocale';
 import {
@@ -687,11 +686,17 @@ import {
   buildCategoryMetadata,
   getLocalizedField,
 } from '@/lib/seo/catalogMetadata';
-import { localeRequestHeaders } from '@/lib/seo/serverFetch';
 import { isLocalePathPrefix } from '@/lib/seo/localePaths';
 import { getCategorySeoTitle } from '@/lib/seo/gscCatalogTitles';
 import { homeBreadcrumbItem } from '@/lib/seo/breadcrumbs';
 import BreadcrumbJsonLd from '@/components/seo/BreadcrumbJsonLd';
+import { callControllerDirect } from '@/fullstack/lib/invokeController';
+import { getCategoryController } from '@/fullstack/controllers/category/handlers';
+import { getSubCategoryController } from '@/fullstack/controllers/subcategory/handlers';
+import {
+  getProductByCategory,
+  getProductByCategoryAndSubCategory,
+} from '@/fullstack/controllers/product/handlers';
 
 const SITEWIDE_QUICK_WINS = [
   'lipstick set gift under 10000 FCFA',
@@ -726,14 +731,10 @@ function capitalize(s = '') {
 /* ----------------------- Data Fetch ----------------------- */
 async function fetchCategories(locale = 'en') {
   try {
-    const res = await fetch(`${baseURL}${SummaryApi.getCategory.url}`, {
-      method: SummaryApi.getCategory.method.toUpperCase(),
-      headers: localeRequestHeaders(locale),
-      next: { revalidate: 300 },
+    const { body: response } = await callControllerDirect(getCategoryController, {
+      headers: { 'accept-language': locale },
     });
-    if (!res.ok) return [];
-    const j = await res.json();
-    return safeArray(j?.data || j);
+    return safeArray(response?.data || response);
   } catch (e) {
     return [];
   }
@@ -741,15 +742,10 @@ async function fetchCategories(locale = 'en') {
 
 async function fetchSubCategoriesOfCategory(categoryId) {
   try {
-    const res = await fetch(`${baseURL}${SummaryApi.getSubCategory.url}`, {
-      method: SummaryApi.getSubCategory.method.toUpperCase(),
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ categoryId }),
-      next: { revalidate: 300 },
+    const { body: response } = await callControllerDirect(getSubCategoryController, {
+      body: { categoryId },
     });
-    if (!res.ok) return [];
-    const j = await res.json();
-    return safeArray(j?.data || j).filter((s) =>
+    return safeArray(response?.data || response).filter((s) =>
       safeArray(s?.category).some((c) => String(c?._id) === String(categoryId))
     );
   } catch (e) {
@@ -759,16 +755,11 @@ async function fetchSubCategoriesOfCategory(categoryId) {
 
 async function fetchProductsByCategory({ categoryId, page }) {
   try {
-    const res = await fetch(`${baseURL}${SummaryApi.getProductByCategory.url}`, {
-      method: SummaryApi.getProductByCategory.method.toUpperCase(),
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ categoryId, page, limit: PAGE_SIZE }),
-      next: { revalidate: 120 },
+    const { body: response } = await callControllerDirect(getProductByCategory, {
+      body: { categoryId, page, limit: PAGE_SIZE },
     });
-    if (!res.ok) return { products: [], totalCount: 0 };
-    const j = await res.json();
-    if (!j?.success) return { products: [], totalCount: 0 };
-    return { products: safeArray(j.data), totalCount: Number(j.totalCount || 0) };
+    if (!response?.success) return { products: [], totalCount: 0 };
+    return { products: safeArray(response.data), totalCount: Number(response.totalCount || 0) };
   } catch (e) {
     return { products: [], totalCount: 0 };
   }
@@ -780,15 +771,11 @@ async function fetchProductsAcrossSubcategories({ categoryId, subcats, page }) {
   const acc = [];
   for (const s of subcats) {
     try {
-      const res = await fetch(`${baseURL}${SummaryApi.getProductByCategoryAndSubCategory.url}`, {
-        method: SummaryApi.getProductByCategoryAndSubCategory.method.toUpperCase(),
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ categoryId, subCategoryId: s?._id, page: 1, limit: 50 }),
-        next: { revalidate: 120 },
+      const { body: response } = await callControllerDirect(getProductByCategoryAndSubCategory, {
+        body: { categoryId, subCategoryId: s?._id, page: 1, limit: 50 },
       });
-      if (!res.ok) continue;
-      const j = await res.json();
-      acc.push(...safeArray(j?.data));
+      if (!response?.success) continue;
+      acc.push(...safeArray(response?.data));
     } catch (e) {}
   }
   return { products: acc.slice(start, start + per), totalCount: acc.length };
