@@ -206,7 +206,7 @@
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
-import { FaAngleRight, FaAngleLeft } from "react-icons/fa6";
+import { FaAngleRight, FaAngleLeft, FaXmark } from "react-icons/fa6";
 import ImageZoomWrapper from "./ImageZoomWrapper.client";
 
 const BLUR_DATA_URL =
@@ -220,7 +220,17 @@ export default function ProductGallery({ images = [], productName = "" }) {
   );
 
   const [current, setCurrent] = useState(0);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const listRef = useRef(null);
+
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setIsLightboxOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isLightboxOpen]);
 
   useEffect(() => {
     if (current >= safeImages.length) setCurrent(0);
@@ -309,11 +319,71 @@ export default function ProductGallery({ images = [], productName = "" }) {
             />
           </div>
 
-          <p className="mt-2 hidden text-center text-xs font-medium text-sky-700 lg:block">
+          <button
+            type="button"
+            onClick={() => setIsLightboxOpen(true)}
+            className="mt-2 hidden w-full text-center text-xs font-medium text-sky-700 hover:text-sky-800 hover:underline lg:block"
+          >
             {t("product.clickFullView", "Click to see full view")}
-          </p>
+          </button>
         </div>
       </div>
+
+      {isLightboxOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${productName} full view`}
+          onClick={() => setIsLightboxOpen(false)}
+        >
+          <div
+            className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-y-auto rounded-xl bg-white shadow-2xl md:grid md:grid-cols-[minmax(0,1fr)_280px]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setIsLightboxOpen(false)}
+              className="absolute right-3 top-3 z-10 rounded-full bg-white p-2 text-slate-700 shadow-md hover:bg-slate-100"
+              aria-label="Close"
+            >
+              <FaXmark />
+            </button>
+
+            <div className="relative aspect-square w-full bg-white p-6 md:aspect-auto md:h-full md:min-h-[420px]">
+              <Image
+                src={currentSrc}
+                alt={mainImageAlt}
+                fill
+                sizes="(max-width: 768px) 90vw, 600px"
+                className="object-contain"
+                quality={90}
+              />
+            </div>
+
+            <div className="border-t border-slate-100 p-5 md:overflow-y-auto md:border-l md:border-t-0">
+              <h2 className="text-base font-semibold leading-snug text-slate-900">
+                {productName}
+              </h2>
+
+              <div className="mt-4 grid grid-cols-4 gap-2 md:grid-cols-3">
+                {safeImages.map((img, index) => (
+                  <ThumbButton
+                    key={`thumb-lightbox-${index}`}
+                    img={img}
+                    index={index}
+                    productName={productName}
+                    isActive={current === index}
+                    onSelect={handleSelect}
+                    size={72}
+                    className="h-16 w-16"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="my-3 flex items-center justify-center gap-2 sm:gap-3 lg:hidden">
         {safeImages.map((_, index) => (

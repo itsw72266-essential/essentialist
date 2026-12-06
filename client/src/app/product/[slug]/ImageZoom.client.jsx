@@ -144,16 +144,16 @@ export default function ImageZoom({
       {isActive && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute hidden rounded border-2 border-pink-400 lg:block"
+          className="pointer-events-none absolute hidden rounded border-2 border-indigo-300 lg:block"
           style={{
             left: lensRect.left,
             top: lensRect.top,
             width: lensRect.size,
             height: lensRect.size,
             zIndex: 2,
-            backgroundColor: "rgba(244, 114, 182, 0.18)",
+            backgroundColor: "rgba(99, 102, 241, 0.1)",
             backgroundImage:
-              "radial-gradient(rgba(255,255,255,0.9) 1px, transparent 1.2px)",
+              "radial-gradient(rgba(99, 102, 241, 0.35) 1px, transparent 1.2px)",
             backgroundSize: "6px 6px",
           }}
         />
