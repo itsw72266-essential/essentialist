@@ -24,7 +24,17 @@ export default function ImageZoom({
   const [isActive, setIsActive] = useState(false);
   const [bgPos, setBgPos] = useState("center");
   const [lensRect, setLensRect] = useState({ left: 0, top: 0, size: 0 });
+  const [panelSize, setPanelSize] = useState(0);
   const [imgNatural, setImgNatural] = useState({ w: width, h: height });
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const img = new window.Image();
@@ -56,6 +66,10 @@ export default function ImageZoom({
         top: Math.max(0, Math.min(rect.height - lensSize, rawTop)),
         size: lensSize,
       });
+
+      const gap = 24;
+      const maxAvailable = window.innerWidth - rect.right - gap - 16;
+      setPanelSize(Math.max(160, Math.min(rect.width, maxAvailable)));
     },
     [isActive, zoom],
   );
@@ -93,6 +107,10 @@ export default function ImageZoom({
       role="img"
       aria-label={alt}
       tabIndex={0}
+      style={{
+        transform: isActive && isDesktop ? "translateX(-16px)" : "none",
+        transition: "transform 160ms ease",
+      }}
     >
       <div className="absolute inset-0 overflow-hidden rounded-lg bg-white">
         <div
@@ -145,9 +163,9 @@ export default function ImageZoom({
           aria-hidden="true"
           className="pointer-events-none absolute top-0 z-30 hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl lg:block"
           style={{
-            left: "calc(100% + 1rem)",
-            width: "100%",
-            height: "100%",
+            left: "calc(100% + 1.5rem)",
+            width: panelSize || "100%",
+            height: panelSize || "100%",
             backgroundImage: `url(${src})`,
             backgroundRepeat: "no-repeat",
             backgroundPosition: bgPos,

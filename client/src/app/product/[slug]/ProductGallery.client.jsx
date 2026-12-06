@@ -205,6 +205,7 @@
 
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
+import { useTranslation } from "react-i18next";
 import { FaAngleRight, FaAngleLeft } from "react-icons/fa6";
 import ImageZoomWrapper from "./ImageZoomWrapper.client";
 
@@ -212,6 +213,7 @@ const BLUR_DATA_URL =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect width='32' height='32' fill='%23f1f5f9'/%3E%3C/svg%3E";
 
 export default function ProductGallery({ images = [], productName = "" }) {
+  const { t } = useTranslation();
   const safeImages = useMemo(
     () => (Array.isArray(images) ? images.filter(Boolean) : []).map(String),
     [images]
@@ -262,40 +264,71 @@ export default function ProductGallery({ images = [], productName = "" }) {
 
   return (
     <div className="w-full">
-      <div className="zoomable relative z-10 aspect-square w-full max-h-[min(80vh,720px)] rounded-lg bg-white shadow-sm border border-slate-100">
-        <ImageZoomWrapper
-          src={currentSrc}
-          alt={mainImageAlt}
-          width={1000}
-          height={1000}
-          zoom={2.4}
-          hoverScale={1.09}
-          className="h-full w-full"
-          priority={prioritize}
-          fetchPriority={prioritize ? "high" : "auto"}
-          loading={prioritize ? "eager" : "lazy"}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 720px"
-          quality={85}
-          placeholder="blur"
-          blurDataURL={BLUR_DATA_URL}
-          decoding="async"
-        />
+      <div className="lg:flex lg:items-start lg:gap-3">
+        {/* Desktop: vertical thumbnail rail on the left, Amazon-style */}
+        <div className="hidden lg:block lg:w-16 lg:flex-none">
+          <div
+            ref={listRef}
+            className="scrollbar-none flex max-h-[min(80vh,720px)] flex-col gap-2.5 overflow-y-auto py-1"
+            role="listbox"
+            aria-label={`${productName} gallery thumbnails`}
+          >
+            {safeImages.map((img, index) => (
+              <ThumbButton
+                key={`thumb-desktop-${index}`}
+                img={img}
+                index={index}
+                productName={productName}
+                isActive={current === index}
+                onSelect={handleSelect}
+                size={64}
+                className="lg:h-14 lg:w-14"
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="zoomable relative z-10 aspect-square w-full max-h-[min(80vh,720px)] rounded-lg bg-white shadow-sm border border-slate-100">
+            <ImageZoomWrapper
+              src={currentSrc}
+              alt={mainImageAlt}
+              width={1000}
+              height={1000}
+              zoom={2.4}
+              hoverScale={1.09}
+              className="h-full w-full"
+              priority={prioritize}
+              fetchPriority={prioritize ? "high" : "auto"}
+              loading={prioritize ? "eager" : "lazy"}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 720px"
+              quality={85}
+              placeholder="blur"
+              blurDataURL={BLUR_DATA_URL}
+              decoding="async"
+            />
+          </div>
+
+          <p className="mt-2 hidden text-center text-xs font-medium text-sky-700 lg:block">
+            {t("product.clickFullView", "Click to see full view")}
+          </p>
+        </div>
       </div>
 
-      <div className="my-3 flex items-center justify-center gap-2 sm:gap-3">
+      <div className="my-3 flex items-center justify-center gap-2 sm:gap-3 lg:hidden">
         {safeImages.map((_, index) => (
           <span
             key={`point-${index}`}
             // UI Fix: Changed from emerald-400 to pink-500 to match brand theme
             className={`h-2.5 w-2.5 rounded-full border transition ${
               current === index ? "bg-pink-500 border-pink-500" : "bg-slate-200 border-slate-300"
-            } sm:h-3 sm:w-3 lg:h-4 lg:w-4`}
+            } sm:h-3 sm:w-3`}
             aria-hidden
           />
         ))}
       </div>
 
-      <div className="relative">
+      <div className="relative lg:hidden">
         <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3 md:hidden">
           {safeImages.map((img, index) => (
             <ThumbButton
@@ -311,7 +344,6 @@ export default function ProductGallery({ images = [], productName = "" }) {
 
         <div className="relative hidden md:block">
           <div
-            ref={listRef}
             className="scrollbar-none relative z-10 flex gap-3 overflow-x-auto py-1"
             role="listbox"
             aria-label={`${productName} gallery thumbnails`}
@@ -354,15 +386,16 @@ function ThumbButton({
   isActive,
   onSelect,
   size = 96,
+  className = "",
 }) {
   return (
     <button
       type="button"
       onClick={() => onSelect(index)}
       // UI Fix: Changed focus and border colors from emerald to pink
-      className={`thumb-item h-16 w-16 overflow-hidden rounded border bg-white shadow-sm transition hover:border-pink-400 focus:outline-none focus-visible:border-pink-500 xs:h-20 xs:w-20 sm:h-20 sm:w-20 lg:h-22 lg:w-22 ${
+      className={`thumb-item h-16 w-16 flex-none overflow-hidden rounded border bg-white shadow-sm transition hover:border-pink-400 focus:outline-none focus-visible:border-pink-500 xs:h-20 xs:w-20 sm:h-20 sm:w-20 lg:h-22 lg:w-22 ${
         isActive ? "border-pink-500 ring-1 ring-pink-500" : "border-slate-200"
-      }`}
+      } ${className}`}
       title={`View ${productName} image ${index + 1}`}
       aria-label={`Show image ${index + 1}`}
       aria-selected={isActive}
