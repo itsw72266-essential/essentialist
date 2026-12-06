@@ -306,6 +306,7 @@ import './globals.css'
 import ClientLayoutShell from './partials/ClientLayoutShell'
 import { buildLanguageAlternates } from '@/lib/seo/localePaths'
 import { getServerLocale } from '@/lib/seo/serverLocale'
+import WebVitalsReporter from '@/components/WebVitalsReporter'
 
 // --- Font Configuration (Performance + Design) ---
 const inter = Inter({
@@ -720,23 +721,28 @@ export default function RootLayout({ children }) {
         />
 
         {/* Performance: Lazy load non-critical scripts */}
-        <script
-          async
-          src="https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID"
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'GA_MEASUREMENT_ID');
-            `,
-          }}
-        />
+        {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
+          <>
+            <script
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}`}
+            />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  gtag('js', new Date());
+                  gtag('config', '${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}');
+                `,
+              }}
+            />
+          </>
+        )}
       </head>
 
       <body className={poppins.className}>
+        <WebVitalsReporter />
         {/* Skip to main content link (Accessibility) */}
         <a href="#main-content" className="sr-only focus:not-sr-only">
           Skip to main content
@@ -760,23 +766,6 @@ export default function RootLayout({ children }) {
           </LayoutContent>
         </Suspense>
 
-        {/* Performance Monitoring Script */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              // Web Vitals monitoring for performance
-              if ('web-vital' in window) {
-                const vitals = window['web-vital'];
-                vitals.onCLS(console.log);
-                vitals.onFID(console.log);
-                vitals.onFCP(console.log);
-                vitals.onINP(console.log);
-                vitals.onLCP(console.log);
-                vitals.onTTFB(console.log);
-              }
-            `,
-          }}
-        />
       </body>
     </html>
   )

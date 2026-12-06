@@ -555,10 +555,14 @@
 // app/brands/[brand]/page.jsx
 import { notFound } from 'next/navigation'
 import BrandPageClient from './BrandPageClient'
-import { getServerSideApiBaseUrl } from '@/lib/serverApiOrigin'
 import { getServerLocale } from '@/lib/seo/serverLocale'
 import { buildBrandPageMetadata } from '@/lib/seo/catalogMetadata'
-import { localeRequestHeaders } from '@/lib/seo/serverFetch'
+import { callControllerDirect } from '@/fullstack/lib/invokeController'
+import {
+  getBrandsController,
+  getBrandDetailsController,
+} from '@/fullstack/controllers/brand/handlers'
+import { getProductController } from '@/fullstack/controllers/product/handlers'
 
 const SITE_URL = 'https://esmakeupstore.com'
 const SITE_NAME = 'Essentialist Makeup Store'
@@ -571,14 +575,7 @@ const BUILD_VALIDATION_PLACEHOLDER = '__build-validation__'
 // Make sure these slugs are always generated even if the API omits them.
 const HARDCODED_BRAND_SLUGS = ['estee-lauder']
 
-const RAW_API_BASE = (getServerSideApiBaseUrl() || process.env.NEXT_PUBLIC_API_URL || '').trim()
-const API_BASE = RAW_API_BASE.replace(/\/$/, '')
-const IS_EXPORT_MODE = process.env.NEXT_EXPORT === 'true'
-const IS_PRODUCTION_BUILD = process.env.NEXT_PHASE === 'phase-production-build'
-const IS_LOCALHOST_API = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(API_BASE)
-const CAN_USE_REMOTE_API =
-  Boolean(API_BASE) &&
-  !(IS_LOCALHOST_API && (IS_EXPORT_MODE || IS_PRODUCTION_BUILD))
+const CAN_USE_REMOTE_API = true
 
 /* -------------------------------------------------------------------------- */
 /* Helper utilities                                                           */
@@ -619,95 +616,61 @@ function stripMarkdown(text = '') {
     .trim()
 }
 
-function isPrerenderFetchAbort(error) {
-  const digest = error?.digest
-  if (digest === 'HANGING_PROMISE_REJECTION') return true
-  if (digest === 'NEXT_PRERENDER_INTERRUPTED') return true
-  const msg = String(error?.message || '')
-  return /prerender is complete/i.test(msg)
-}
-
-async function fetchJson(url, init = {}) {
-  if (!CAN_USE_REMOTE_API) return null
-
+async function fetchBrandCollection() {
   try {
-    const res = await fetch(url, init)
-    if (res.status === 404) return null
-    if (!res.ok) {
-      const body = await res
-        .text()
-        .catch(() => res.statusText || 'Request failed')
-      throw new Error(`Request failed ${res.status}: ${body}`)
-    }
-    return res.json()
+    const { body: response } = await callControllerDirect(getBrandsController, {
+      query: { limit: '500', sort: 'nameAsc', onlyActive: 'true' },
+    })
+    return Array.isArray(response?.data) ? response.data : []
   } catch (error) {
-    if (isPrerenderFetchAbort(error)) return null
-    console.warn('[brand page] fetchJson failed', { url, error })
-    return null
+    console.warn('[brand page] fetchBrandCollection failed', error)
+    return []
   }
 }
 
-async function fetchBrandCollection() {
-  if (!CAN_USE_REMOTE_API) return []
-
-  const payload = await fetchJson(
-    `${API_BASE}/api/next/brand/list?limit=500&sort=nameAsc&onlyActive=true`,
-    { cache: 'no-store' },
-  )
-
-  const items =
-    payload?.data?.items ||
-    payload?.data ||
-    payload?.brands ||
-    payload?.items ||
-    []
-
-  return Array.isArray(items) ? items : []
-}
-
 async function fetchBrandBySlug(slug, locale = 'en') {
-  if (!CAN_USE_REMOTE_API || !slug) return null
+  if (!slug) return null
 
-  const direct = await fetchJson(
-    `${API_BASE}/api/next/brand/${encodeURIComponent(slug)}?includeProducts=true`,
-    { cache: 'no-store', headers: localeRequestHeaders(locale) },
-  )
-  const directNormalized = direct?.data || direct?.brand || direct
-  if (directNormalized) return directNormalized
+  try {
+    const { status, body: response } = await callControllerDirect(getBrandDetailsController, {
+      params: { identifier: slug },
+      headers: { 'accept-language': locale },
+    })
+    const directNormalized = status < 400 ? response?.data || response?.brand : null
+    if (directNormalized) return directNormalized
+  } catch (error) {
+    console.warn('[brand page] fetchBrandBySlug failed', error)
+  }
 
   const brands = await fetchBrandCollection()
   return brands.find((brand) => canonicalizeBrandSlug(brand) === slug) || null
 }
 
 async function fetchProductsByBrand(brand) {
-  if (!CAN_USE_REMOTE_API || !brand) return []
+  if (!brand) return []
 
   if (Array.isArray(brand.products) && brand.products.length) {
     return brand.products
   }
 
-  const filterPayload = brand._id
-    ? { brandId: brand._id, page: 1, limit: 500, onlyActive: true }
-    : { brandSlug: canonicalizeBrandSlug(brand), page: 1, limit: 500 }
+  const filters = brand._id
+    ? { brandIds: [brand._id], publish: true }
+    : { brandSlugs: [canonicalizeBrandSlug(brand)], publish: true }
 
-  const payload = await fetchJson(`${API_BASE}/api/next/product/get`, {
-    cache: 'no-store',
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      ...filterPayload,
-      include: ['brand', 'category', 'subCategory'],
-    }),
-  })
-
-  const items =
-    payload?.data?.items ||
-    payload?.data?.products ||
-    payload?.data ||
-    payload?.items ||
-    []
-
-  return Array.isArray(items) ? items : []
+  try {
+    const { body: response } = await callControllerDirect(getProductController, {
+      body: {
+        page: 1,
+        limit: 100,
+        filters,
+        include: ['brand', 'category', 'subCategory'],
+      },
+    })
+    return Array.isArray(response?.data) ? response.data : []
+  } catch (error) {
+    console.warn('[brand page] fetchProductsByBrand failed', error)
+    return []
+  }
 }
 
 function extractSubCategory(product = {}) {

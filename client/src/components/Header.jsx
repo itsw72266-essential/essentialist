@@ -468,7 +468,7 @@ const Header = () => {
             </div>
 
             <div
-                className={`fixed inset-0 z-50 bg-black backdrop-blur-sm transition-opacity duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${mobileMenuOpen ? "opacity-20" : "opacity-0 pointer-events-none"}`}
+                className={`fixed inset-0 z-50 bg-black backdrop-blur-sm transition-opacity duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${mobileMenuOpen ? "opacity-50" : "opacity-0 pointer-events-none"}`}
                 onClick={() => setMobileMenuOpen(false)}
             />
             <div

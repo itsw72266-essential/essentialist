@@ -517,10 +517,12 @@
 //client\src\app\brands\page.jsx
 import BrandsDirectoryClient from './BrandsDirectoryClient'
 import { getProductSlug } from '@/lib/catalogSlugs'
-import { getServerSideApiBaseUrl } from '@/lib/serverApiOrigin'
 import { getServerLocale } from '@/lib/seo/serverLocale'
 import { buildBrandDirectoryMetadata } from '@/lib/seo/catalogMetadata'
 import { getStaticPageMetadata } from '@/lib/seo/staticPages'
+import { callControllerDirect } from '@/fullstack/lib/invokeController'
+import { getBrandsController } from '@/fullstack/controllers/brand/handlers'
+import { getProductController } from '@/fullstack/controllers/product/handlers'
 
 const SITE_URL = 'https://esmakeupstore.com/brands'
 const ROOT_URL = 'https://esmakeupstore.com'
@@ -533,94 +535,39 @@ const DEFAULT_BRANDS =
 const DEFAULT_DESC =
   'Shop authentic cosmetic products from top brands. Browse our directory, compare prices, and order professional makeup with fast delivery.'
 
-const RAW_API_BASE = (getServerSideApiBaseUrl() || process.env.NEXT_PUBLIC_API_URL || '').trim()
-const API_BASE = RAW_API_BASE.replace(/\/$/, '')
-const IS_EXPORT_MODE = process.env.NEXT_EXPORT === 'true'
-const IS_PRODUCTION_BUILD = process.env.NEXT_PHASE === 'phase-production-build'
-const IS_LOCALHOST_API = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(API_BASE)
-const CAN_USE_REMOTE_API =
-  Boolean(API_BASE) &&
-  !(IS_LOCALHOST_API && (IS_EXPORT_MODE || IS_PRODUCTION_BUILD))
+const CAN_USE_REMOTE_API = true
 
 // ---------- Fetch helpers (server-side for metadata) ----------
 
-function isPrerenderFetchAbort(error) {
-  const digest = error?.digest
-  if (digest === 'HANGING_PROMISE_REJECTION') return true
-  if (digest === 'NEXT_PRERENDER_INTERRUPTED') return true
-  const msg = String(error?.message || '')
-  return /prerender is complete/i.test(msg)
-}
-
-async function fetchJson(url, init = {}) {
-  if (!CAN_USE_REMOTE_API) return null
-
-  try {
-    const res = await fetch(url, init)
-    if (res.status === 404) return null
-    if (!res.ok) {
-      const text = await res
-        .text()
-        .catch(() => res.statusText || 'Unable to read response body')
-      throw new Error(`Request failed ${res.status}: ${text}`)
-    }
-    return res.json()
-  } catch (error) {
-    if (isPrerenderFetchAbort(error)) return null
-    console.warn('[brands directory] fetchJson failed', { url, error })
-    return null
-  }
-}
-
 async function fetchBrandCollection() {
-  if (!CAN_USE_REMOTE_API) return { items: [], meta: {} }
-
-  const payload = await fetchJson(
-    `${API_BASE}/api/next/brand/list?limit=200&sort=nameAsc&onlyActive=true&includeMetrics=true`,
-    { cache: 'no-store' }
-  )
-
-  const items =
-    payload?.data?.items ||
-    payload?.data ||
-    payload?.brands ||
-    payload?.items ||
-    []
-
-  const meta = payload?.meta || {
-    total: Array.isArray(items) ? items.length : 0
+  try {
+    const { body: response } = await callControllerDirect(getBrandsController, {
+      query: { limit: '200', sort: 'nameAsc', onlyActive: 'true' },
+    })
+    const items = Array.isArray(response?.data) ? response.data : []
+    return { items, meta: { total: response?.totalCount ?? items.length } }
+  } catch (error) {
+    console.warn('[brands directory] fetchBrandCollection failed', error)
+    return { items: [], meta: {} }
   }
-
-  return { items: Array.isArray(items) ? items : [], meta }
 }
 
 async function fetchProductCatalog() {
-  if (!CAN_USE_REMOTE_API) return { items: [], meta: {} }
-
-  const payload = await fetchJson(`${API_BASE}/api/next/product/get`, {
-    cache: 'no-store',
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      page: 1,
-      limit: 500,
-      onlyActive: true,
-      include: ['brand', 'category', 'subCategory']
+  try {
+    const { body: response } = await callControllerDirect(getProductController, {
+      body: {
+        page: 1,
+        limit: 100,
+        filters: { publish: true },
+        include: ['brand', 'category', 'subCategory'],
+      },
     })
-  })
-
-  const items =
-    payload?.data?.items ||
-    payload?.data?.products ||
-    payload?.data ||
-    payload?.items ||
-    []
-
-  const meta = payload?.meta || {
-    total: Array.isArray(items) ? items.length : 0
+    const items = Array.isArray(response?.data) ? response.data : []
+    return { items, meta: { total: response?.totalCount ?? items.length } }
+  } catch (error) {
+    console.warn('[brands directory] fetchProductCatalog failed', error)
+    return { items: [], meta: {} }
   }
-
-  return { items: Array.isArray(items) ? items : [], meta }
 }
 
 // ---------- Normalisation helpers (used in metadata) ----------

@@ -141,6 +141,7 @@ import ProductModel from "../../models/product.model.js";
 import { invalidateCacheNamespaces } from "../../lib/cacheNoop.js";
 import { revalidateCategoryTags } from "../../lib/revalidateContent.js";
 import {
+  buildVaryHeader,
   getRequestLocale,
   localizeDocuments,
   sanitizeTranslations,
@@ -152,6 +153,14 @@ import {
 import { generateUniqueCatalogSlug } from "../../lib/catalogSlugDb.js";
 
 export const CATEGORY_CACHE_NAMESPACE = "category:list";
+
+//cache for 1 hour at the CDN, short-lived in the browser
+const DEFAULT_CACHE = { maxAge: 60, sMaxAge: 3600 };
+
+const setCacheHeaders = (res, { maxAge, sMaxAge }) => {
+  res.set("Cache-Control", `public, max-age=${maxAge}, s-maxage=${sMaxAge}`);
+  res.set("Vary", buildVaryHeader());
+};
 
 const invalidateCategoryCache = async () => {
   await invalidateCacheNamespaces(CATEGORY_CACHE_NAMESPACE);
@@ -229,6 +238,8 @@ export const getCategoryController = async (request, response) => {
       { $addFields: { productCount: { $size: "$products" } } },
       { $project: { products: 0 } }
     ]);
+
+    setCacheHeaders(response, DEFAULT_CACHE);
 
     return response.json({
       data: localizeDocuments(data, ["name"], locale),
