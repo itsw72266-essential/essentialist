@@ -70,8 +70,10 @@ export default function ImageZoom({
       const gap = 24;
       const pageEl = containerRef.current.closest("main") || document.body;
       const pageRight = pageEl.getBoundingClientRect().right;
-      const maxAvailable = pageRight - rect.right - gap;
-      setPanelSize(Math.max(160, Math.min(rect.width, maxAvailable)));
+      const maxWidth = pageRight - rect.right - gap;
+      const maxHeight = window.innerHeight - rect.top - 32;
+      const maxAvailable = Math.min(maxWidth, maxHeight);
+      setPanelSize(Math.max(160, Math.min(rect.width * 1.6, maxAvailable)));
     },
     [isActive, zoom],
   );
@@ -115,13 +117,7 @@ export default function ImageZoom({
       }}
     >
       <div className="absolute inset-0 overflow-hidden rounded-lg bg-white">
-        <div
-          className="absolute inset-0 flex items-center justify-center overflow-hidden"
-          style={{
-            transform: isActive ? `scale(${hoverScale})` : "scale(1)",
-            transition: "transform 160ms ease",
-          }}
-        >
+        <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
           <Image
             src={src}
             alt={alt}

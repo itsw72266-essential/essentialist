@@ -365,6 +365,13 @@ export default function ProductDisplayClient({
   }, [productData.image]);
 
   const productName = getLocalizedProductName(productData, i18n.language);
+  const hasKeyFeatures = Array.isArray(productData.keyFeatures) && productData.keyFeatures.length > 0;
+  const shortDescription = useMemo(() => {
+    if (!productData.description) return "";
+    const plain = String(productData.description).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    if (!plain) return "";
+    return plain.length > 160 ? `${plain.slice(0, 160).trim()}…` : plain;
+  }, [productData.description]);
 
   return (
     <main className="container mx-auto p-4 pb-4 text-slate-900 font-medium">
@@ -381,12 +388,34 @@ export default function ProductDisplayClient({
         <div className="space-y-6 lg:col-start-1 lg:row-start-2">
           <Badge />
           <h1 className="text-xl font-bold lg:text-3xl leading-tight break-words">{productName}</h1>
+          {shortDescription && (
+            <p className="text-sm text-slate-600 leading-relaxed">{shortDescription}</p>
+          )}
           <RatingSummary
             reviewStats={reviewStats ?? { average: 0, count: 0 }}
             productName={productName}
           />
           <Divider />
           <PriceBlock label={t("product.bulkPrice")} amount={pricewithDiscount(productData.bulkPrice ?? productData.price, productData.discount ?? 0)} baseAmount={productData.bulkPrice ?? productData.price} discount={productData.discount} />
+
+          {hasKeyFeatures && (
+            <>
+              <Divider />
+              <div>
+                <h2 className="mb-2 text-xs font-extrabold uppercase tracking-widest text-slate-400">
+                  {t("product.whatStandsOut")}
+                </h2>
+                <ul className="space-y-2 text-sm text-slate-700">
+                  {productData.keyFeatures.map((f, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="mt-0.5 text-pink-500">•</span>
+                      <span>{f.title || f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          )}
         </div>
 
         <aside className="lg:row-span-2 lg:col-start-2">
