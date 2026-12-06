@@ -427,7 +427,7 @@ export default function ProductDisplayClient({
               {t("product.inStock", "In Stock")}
             </div>
 
-            <div className="shadow-[0_0_12px_rgba(244,114,182,0.4)] rounded-lg w-full [&>div]:w-full [&_button]:w-full">
+            <div className="shadow-[0_0_12px_rgba(244,114,182,0.4)] rounded-lg w-full [&>div]:!w-full [&>div]:!max-w-none [&_button]:!w-full [&_button]:py-3 [&_button]:text-sm [&_button]:font-semibold">
               <AddToCartButton data={productData} />
             </div>
 
