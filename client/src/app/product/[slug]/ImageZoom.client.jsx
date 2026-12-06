@@ -64,7 +64,7 @@ export default function ImageZoom({
       const maxWidth = pageRight - rect.right - gap;
       const maxHeight = window.innerHeight - rect.top - 32;
       const maxAvailable = Math.min(maxWidth, maxHeight);
-      setPanelSize(Math.max(160, Math.min(rect.width * 2.2, maxAvailable)));
+      setPanelSize(Math.max(160, Math.min(rect.width * 3, maxAvailable)));
     },
     [isActive, zoom],
   );
@@ -146,7 +146,7 @@ export default function ImageZoom({
       {isActive && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 z-30 hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl lg:block"
+          className="pointer-events-none absolute top-0 z-30 hidden overflow-hidden rounded-lg border-4 border-slate-300 bg-white shadow-xl lg:block"
           style={{
             left: "calc(100% + 1.5rem)",
             width: panelSize || "100%",
