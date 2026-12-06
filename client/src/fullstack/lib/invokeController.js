@@ -5,6 +5,7 @@
 import { parse as parseCookie } from "cookie";
 
 import { getCloudflareEnv } from "../db/cloudflareRuntime.js";
+import { getControllerName } from "../db/controllerRegistry.js";
 import { connectMongo } from "../db/mongoose.js";
 import { findBlockingDuplicateOrder } from "./duplicateOrderCheck.js";
 import { getIdempotencyHeaderValue, tryAcquireIdempotencyKey } from "./idempotency.js";
@@ -31,14 +32,13 @@ async function runHandler(handler, finalReq) {
         "MONGO_CONNECTION Durable Object binding is missing from the Worker env",
       );
     }
-    if (!handler.name) {
-      throw new Error(
-        "Controller must be a named function to route through the MongoDBConnection Durable Object",
-      );
-    }
+    // Not handler.name: production minification renames a function's
+    // intrinsic .name (e.g. to "m"), which no longer matches what
+    // controllerRegistry.js registered it under inside the Durable Object.
+    const handlerName = await getControllerName(handler);
     const id = env.MONGO_CONNECTION.idFromName("primary");
     const stub = env.MONGO_CONNECTION.get(id);
-    return stub.invoke(handler.name, finalReq);
+    return stub.invoke(handlerName, finalReq);
   }
 
   await connectMongo();
