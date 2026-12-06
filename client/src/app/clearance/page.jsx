@@ -43,8 +43,7 @@ export default async function ClearancePage() {
       limit: 100,
       page: 1,
       sort: "discountDesc",
-      onlyActive: true,
-      filters: { discount: { min: 50 } },
+      filters: { publish: true, discount: { min: 50 } },
     },
   });
 

@@ -246,26 +246,26 @@ async function loadProducts() {
   const basePayload = {
     limit: 100,
     page: 1,
-    sortBy: "createdAt",
-    sortOrder: "desc",
-    onlyActive: true,
+    sort: "newest",
     projection: LIST_PROJECTION,
   };
 
   const [allRes, newRes, hotRes] = await Promise.allSettled([
-    callControllerDirect(getProductController, { body: basePayload }),
+    callControllerDirect(getProductController, {
+      body: { ...basePayload, filters: { publish: true } },
+    }),
     callControllerDirect(getProductController, {
       body: {
         ...basePayload,
         limit: SECTION_PAGE_SIZE,
-        filters: { newWithinDays: NEW_WITHIN_DAYS },
+        filters: { publish: true, newWithinDays: NEW_WITHIN_DAYS },
       },
     }),
     callControllerDirect(getProductController, {
       body: {
         ...basePayload,
         limit: SECTION_PAGE_SIZE,
-        filters: { isHot: true },
+        filters: { publish: true, isHot: true },
       },
     }),
   ]);

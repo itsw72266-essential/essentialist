@@ -937,13 +937,17 @@ function useProductCatalogQuery({ enabled, page, limit, brandId }) {
     queryKey: ['product-catalog', i18n.language, page, limit, brandId || 'all'],
     enabled,
     queryFn: async () => {
+      // getProductController only reads filters.brandIds, not a top-level
+      // brandId — sending the latter silently filters nothing.
       const response = await Axios({
         ...SummaryApi.getProduct,
         data: {
           page,
           limit,
-          onlyActive: true,
-          ...(brandId ? { brandId } : {}),
+          filters: {
+            publish: true,
+            ...(brandId ? { brandIds: [brandId] } : {})
+          },
           include: ['brand', 'category', 'subCategory']
         }
       })

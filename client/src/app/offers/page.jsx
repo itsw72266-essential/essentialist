@@ -43,8 +43,7 @@ export default async function OffersPage() {
       limit: 100,
       page: 1,
       sort: "discountDesc",
-      onlyActive: true,
-      filters: { discount: { min: 1, max: 49 } },
+      filters: { publish: true, discount: { min: 1, max: 49 } },
     },
   });
 

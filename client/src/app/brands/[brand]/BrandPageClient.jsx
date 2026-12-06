@@ -1251,18 +1251,20 @@ function useBrandProductsQuery(brand, enabled) {
         return brand.products
       }
 
-      const filterPayload = brand?._id
-        ? { brandId: brand._id, page: 1, limit: 500, onlyActive: true }
-        : {
-            brandSlug: brand?.slug || createBrandSlug(brand?.name),
-            page: 1,
-            limit: 500
-          }
+      // getProductController only reads filters.brandIds/brandSlugs, not a
+      // top-level brandId/brandSlug — sending the latter silently filters
+      // nothing, leaving the brand page to scan whatever unfiltered (and
+      // limit-capped) page of products it got back.
+      const filters = brand?._id
+        ? { brandIds: [brand._id], publish: true }
+        : { brandSlugs: [brand?.slug || createBrandSlug(brand?.name)], publish: true }
 
       const response = await Axios({
         ...SummaryApi.getProduct,
         data: {
-          ...filterPayload,
+          page: 1,
+          limit: 100,
+          filters,
           include: ['brand', 'category', 'subCategory']
         }
       })
