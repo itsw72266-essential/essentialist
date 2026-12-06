@@ -68,7 +68,9 @@ export default function ImageZoom({
       });
 
       const gap = 24;
-      const maxAvailable = window.innerWidth - rect.right - gap - 16;
+      const pageEl = containerRef.current.closest("main") || document.body;
+      const pageRight = pageEl.getBoundingClientRect().right;
+      const maxAvailable = pageRight - rect.right - gap;
       setPanelSize(Math.max(160, Math.min(rect.width, maxAvailable)));
     },
     [isActive, zoom],
@@ -108,7 +110,7 @@ export default function ImageZoom({
       aria-label={alt}
       tabIndex={0}
       style={{
-        transform: isActive && isDesktop ? "translateX(-16px)" : "none",
+        transform: isActive && isDesktop ? "translateX(-10px)" : "none",
         transition: "transform 160ms ease",
       }}
     >
