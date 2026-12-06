@@ -25,6 +25,7 @@ export default function ImageZoom({
   const [bgPos, setBgPos] = useState("center");
   const [lensRect, setLensRect] = useState({ left: 0, top: 0, size: 0 });
   const [panelSize, setPanelSize] = useState(0);
+  const [baseRect, setBaseRect] = useState({ width: 0, height: 0 });
   const [imgNatural, setImgNatural] = useState({ w: width, h: height });
 
   useEffect(() => {
@@ -42,6 +43,7 @@ export default function ImageZoom({
     (e) => {
       if (!containerRef.current || !isActive) return;
       const rect = containerRef.current.getBoundingClientRect();
+      setBaseRect({ width: rect.width, height: rect.height });
       const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
       const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
       const x = ((clientX - rect.left) / rect.width) * 100;
@@ -79,12 +81,17 @@ export default function ImageZoom({
     }
   };
 
-  /** object-contain-style background size for square viewport */
+  /** Fixed-zoom background size in px, based on the source thumbnail's own
+   * size so enlarging the panel reveals more canvas instead of zooming in further. */
   const bgSize = useMemo(() => {
+    const baseWidth = baseRect.width || width;
+    const baseHeight = baseRect.height || height;
     const aspect = imgNatural.w / (imgNatural.h || 1);
-    const pct = (zoom * 100).toFixed(2);
-    return aspect > 1 ? `${pct}% auto` : `auto ${pct}%`;
-  }, [imgNatural.w, imgNatural.h, zoom]);
+    if (aspect > 1) {
+      return `${(baseWidth * zoom).toFixed(1)}px auto`;
+    }
+    return `auto ${(baseHeight * zoom).toFixed(1)}px`;
+  }, [imgNatural.w, imgNatural.h, zoom, baseRect.width, baseRect.height, width, height]);
 
   const resolvedLoading = loading ?? (priority ? "eager" : "lazy");
 

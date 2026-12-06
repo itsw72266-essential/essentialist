@@ -395,9 +395,6 @@ export default function ProductDisplayClient({
             reviewStats={reviewStats ?? { average: 0, count: 0 }}
             productName={productName}
           />
-          <Divider />
-          <PriceBlock label={t("product.bulkPrice")} amount={pricewithDiscount(productData.bulkPrice ?? productData.price, productData.discount ?? 0)} baseAmount={productData.bulkPrice ?? productData.price} discount={productData.discount} />
-
           {hasKeyFeatures && (
             <>
               <Divider />
@@ -422,12 +419,14 @@ export default function ProductDisplayClient({
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
             <PriceBlock label={t("product.sellingPrice")} amount={pricewithDiscount(productData.price, productData.discount ?? 0)} baseAmount={productData.price} discount={productData.discount} size="lg" />
 
+            <PriceBlock label={t("product.bulkPrice")} amount={pricewithDiscount(productData.bulkPrice ?? productData.price, productData.discount ?? 0)} baseAmount={productData.bulkPrice ?? productData.price} discount={productData.discount} />
+
             <div className="flex items-center gap-2 text-emerald-700 text-sm font-semibold">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
               {t("product.inStock", "In Stock")}
             </div>
 
-            <div className="shadow-[0_0_12px_rgba(244,114,182,0.4)] rounded-lg w-full [&>div]:!w-full [&>div]:!max-w-none [&_button]:!w-full [&_button]:py-3 [&_button]:text-sm [&_button]:font-semibold">
+            <div className="shadow-[0_0_12px_rgba(244,114,182,0.4)] rounded-lg w-full [&>div]:!w-full [&>div]:!max-w-none [&_button]:!flex [&_button]:!h-11 [&_button]:!w-full [&_button]:!items-center [&_button]:!justify-center [&_button]:py-0 [&_button]:text-sm [&_button]:font-semibold [&_button_svg]:!h-5 [&_button_svg]:!w-5">
               <AddToCartButton data={productData} />
             </div>
 
