@@ -182,6 +182,7 @@ const Dropdown = () => {
   const { t, i18n } = useTranslation();
   const localizedHref = useLocalizedHref();
   const [isHovered, setIsHovered] = useState(false);
+  const [panelTop, setPanelTop] = useState(0);
   const dropdownRef = useRef(null);
   const timeoutRef = useRef(null);
 
@@ -218,6 +219,9 @@ const Dropdown = () => {
 
   const handleMouseEnter = useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    if (dropdownRef.current) {
+      setPanelTop(dropdownRef.current.getBoundingClientRect().bottom + 4);
+    }
     setIsHovered(true);
   }, []);
 
@@ -307,13 +311,14 @@ const Dropdown = () => {
 
       <div
         className={`
-          absolute left-1/2 -translate-x-1/2 top-full mt-1
-          w-full max-w-full
-          md:w-[1250px] md:max-w-[1250px]
+          fixed left-1/2 -translate-x-1/2
+          w-[calc(100vw-2rem)] max-w-full
+          md:w-[1250px] md:max-w-[calc(100vw-2rem)]
           bg-white rounded-xl shadow-xl z-50 overflow-hidden
           transform origin-top transition-all duration-200 ease-in-out
           ${isHovered ? "opacity-100 scale-y-100" : "opacity-0 scale-y-0 pointer-events-none"}
         `}
+        style={{ top: panelTop }}
         role="menu"
         aria-orientation="vertical"
         aria-labelledby="menu-button"

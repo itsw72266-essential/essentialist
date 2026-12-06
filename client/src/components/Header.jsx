@@ -13,7 +13,7 @@ import Divider from './Divider';
 import { DisplayPriceInRupees } from '../utils/DisplayPriceInRupees';
 import { FaMapMarkerAlt } from 'react-icons/fa';
 import { HiPhone, HiMail } from 'react-icons/hi';
-import { RiMenu3Line, RiCloseLine } from 'react-icons/ri';
+import { RiCloseLine } from 'react-icons/ri';
 import { BiTimeFive } from 'react-icons/bi';
 import Search from './Search'
 import { useGlobalContext } from '@/providers/ReactQueryProvider'
@@ -43,6 +43,25 @@ const SideBar = dynamic(() => import('./SideBar'), {
 });
 
 const DisplayCartItem = dynamic(() => import('./DisplayCartItem'));
+
+const MenuIcon = ({ size = 24 }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 5h16" />
+    <path d="M4 12h16" />
+    <path d="M4 19h16" />
+  </svg>
+);
 
 const AccountDropdownPanel = ({ user, onSelect, t, linkPrefetch }) => {
     if (user?._id) {
@@ -410,7 +429,7 @@ const Header = () => {
                             onClick={toggleMobileMenu}
                             className="flex items-center gap-0.5 hover:text-pink-400 transition-colors"
                         >
-                            <RiMenu3Line size={14} />
+                            <MenuIcon size={14} />
                             {t('header.all')}
                         </button>
                     </li>
@@ -427,14 +446,14 @@ const Header = () => {
 
             <div className="hidden lg:block bg-black text-white border-t border-purple-800">
                 <div className="relative max-w-screen-2xl mx-auto px-4">
-                    <ul className="flex items-center justify-center space-x-6 xl:space-x-10 text-sm whitespace-nowrap">
+                    <ul className="flex items-center justify-start space-x-6 xl:space-x-10 text-sm whitespace-nowrap">
                         <li className="flex items-center">
                             <button
                                 type="button"
                                 onClick={toggleMobileMenu}
                                 className="flex items-center gap-1.5 px-2 py-2 font-bold hover:text-pink-400 transition-colors"
                             >
-                                <RiMenu3Line size={18} />
+                                <MenuIcon size={18} />
                                 {t('header.all')}
                             </button>
                         </li>
