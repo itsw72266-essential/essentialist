@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { getPayunitClient } from "../../config/payunit.js";
+import { getPayunitClient, payunitCollections } from "../../config/payunit.js";
 import AddressModel from "../../models/address.model.js";
 import OrderModel from "../../models/order.model.js";
 import CartProductModel from "../../models/cartproduct.model.js";
@@ -164,6 +164,24 @@ function validationError(message) {
   const error = new Error(message);
   error.statusCode = 400;
   return error;
+}
+
+// PayUnit's gateway occasionally bounces requests off its own CDN/edge
+// (Cloudflare "error code: 1016", CloudFront 504s, etc.) and returns an
+// HTML error page where JSON was expected. The SDK can't parse that and
+// throws a generic "Unable to parse response body" error. Recognize that
+// shape here so we can retry once and, failing that, surface a clean
+// "try again" message instead of the raw parser error.
+function isPayunitGatewayFailure(error) {
+  const message = String(error?.message ?? "");
+  if (/unable to parse response body/i.test(message)) return true;
+  const status = error?.response?.status ?? error?.status;
+  if (status === 502 || status === 503 || status === 504) return true;
+  return false;
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function validatePaymentBody(body = {}) {
@@ -375,7 +393,7 @@ async function initiatePayunitPayment({
     throw validationError("A valid mobile number is required for Payunit payments.");
   }
 
-  return client.collections.initiatePayment({
+  const initiatePaymentPayload = {
     total_amount: amount,
     currency: "XAF",
     transaction_id: order_id,
@@ -391,7 +409,35 @@ async function initiatePayunitPayment({
       name,
       ...customFields,
     },
-  });
+  };
+
+  try {
+    return await payunitCollections.initiatePayment(initiatePaymentPayload);
+  } catch (error) {
+    if (!isPayunitGatewayFailure(error)) throw error;
+
+    console.warn(
+      "[Payunit] Gateway failure on initiatePayment, retrying once:",
+      error?.message || String(error)
+    );
+    await sleep(1500);
+
+    try {
+      return await payunitCollections.initiatePayment(initiatePaymentPayload);
+    } catch (retryError) {
+      if (!isPayunitGatewayFailure(retryError)) throw retryError;
+
+      console.error(
+        "[Payunit] Gateway still unavailable after retry:",
+        retryError?.message || String(retryError)
+      );
+      const err = new Error(
+        "MTN Mobile Money is temporarily unavailable, please try again shortly."
+      );
+      err.statusCode = 503;
+      throw err;
+    }
+  }
 }
 
 async function createPendingPayunitOrder({
@@ -782,7 +828,7 @@ export async function paymentsWebhook(req, res) {
       console.warn("[Payunit:webhook] Payunit client not configured; ignoring webhook.");
       return res.json({ received: true });
     }
-    const statusResponse = await payunit.collections.getTransactionStatus(
+    const statusResponse = await payunitCollections.getTransactionStatus(
       transactionId
     );
     statusPayload = statusResponse?.data ?? statusResponse ?? null;
@@ -926,7 +972,7 @@ export async function paymentsGetTransactionStatus(req, res) {
     if (!client) {
       return res.status(503).json({ error: "Payunit is not configured." });
     }
-    const status = await client.collections.getTransactionStatus(
+    const status = await payunitCollections.getTransactionStatus(
       req.params.transactionId
     );
     res.json(status);
@@ -973,7 +1019,7 @@ export async function paymentsGetOrderStatus(req, res) {
         try {
           const payunit = getPayunitClient();
           if (payunit) {
-            const statusResponse = await payunit.collections.getTransactionStatus(
+            const statusResponse = await payunitCollections.getTransactionStatus(
               transactionId
             );
             const statusPayload = statusResponse?.data ?? statusResponse ?? {};
@@ -1064,7 +1110,7 @@ export async function paymentsGetGuestOrderStatus(req, res) {
         try {
           const payunit = getPayunitClient();
           if (payunit) {
-            const statusResponse = await payunit.collections.getTransactionStatus(
+            const statusResponse = await payunitCollections.getTransactionStatus(
               transactionId
             );
             const statusPayload = statusResponse?.data ?? statusResponse ?? {};
