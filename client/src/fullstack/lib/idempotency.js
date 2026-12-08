@@ -32,16 +32,34 @@ export function getIdempotencyHeaderValue(headers = {}) {
  */
 export async function tryAcquireIdempotencyKey(storageKey, ttlSeconds = 300) {
   if (isRedisAvailable && typeof redisClient.set === "function") {
-    const acquired = await redisClient.set(storageKey, Date.now(), {
-      nx: true,
-      ex: ttlSeconds,
-    });
-    if (!acquired) return null;
-    return {
-      release: async () => {
-        await redisClient.del(storageKey);
-      },
-    };
+    try {
+      const acquired = await redisClient.set(storageKey, Date.now(), {
+        nx: true,
+        ex: ttlSeconds,
+      });
+      if (!acquired) return null;
+      return {
+        release: async () => {
+          try {
+            await redisClient.del(storageKey);
+          } catch (error) {
+            console.error(
+              "[idempotency] Redis del failed:",
+              error?.stack || error?.message || String(error)
+            );
+          }
+        },
+      };
+    } catch (error) {
+      // Redis is configured but unreachable right now (network blip, Upstash
+      // outage) — degrade to the in-memory fallback below rather than
+      // letting this throw fail every request that opts into idempotency
+      // (e.g. payment initiation).
+      console.error(
+        "[idempotency] Redis set failed, falling back to memory:",
+        error?.stack || error?.message || String(error)
+      );
+    }
   }
 
   sweepExpired();
