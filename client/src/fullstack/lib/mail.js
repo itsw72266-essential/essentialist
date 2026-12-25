@@ -883,7 +883,197 @@ ${addressText}
 `.trim();
 }
 
-export async function sendOrderNotificationToAdmin(orderArray = []) {
+const STORE_NAME = process.env.BRAND_NAME || "Essentialist Makeup Store";
+const STORE_URL = stripTrailingSlashLocal(
+  process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://esmakeupstore.com"
+);
+const ADMIN_DASHBOARD_URL = `${STORE_URL}/dashboard`;
+
+function stripTrailingSlashLocal(value = "") {
+  return value.toString().trim().replace(/\/+$/, "");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatMoneyHtml(value, currency = "XAF") {
+  const amount = Number(value ?? 0) || 0;
+  try {
+    return new Intl.NumberFormat("fr-CM", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(amount);
+  } catch {
+    return `${amount.toLocaleString("fr-CM")} ${currency}`;
+  }
+}
+
+// A short, stable seed derived from a receipt's own reference, so the same
+// order always renders the same decorative barcode pattern (purely cosmetic
+// — never used to look anything up). Identical formula to the on-site
+// ReceiptPrinter component's `seed`.
+function seedFromString(value = "") {
+  return [...String(value)].reduce(
+    (hash, char) => (hash * 31 + char.charCodeAt(0)) % 9973,
+    7
+  );
+}
+
+// Same bar count/width table and index formula as the ReceiptPrinter
+// component's <svg> barcode — a real inline SVG, not a table-cell fake, so
+// it's a pixel-for-pixel match of what's on the success page.
+function renderReceiptBarcodeSvg(seed) {
+  const widths = [1.3, 2.6, 1.3, 3.2, 0, 2];
+  const rects = Array.from({ length: 55 }, (_, i) => {
+    const w = widths[(i * 13 + seed + ((i * i) % 7)) % 6];
+    return `<rect x="${i * 4}" width="${w}" height="34" fill="#2a2926"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 220 34" preserveAspectRatio="none" role="presentation" style="display:block;width:100%;height:34px;margin-top:16px;">${rects}</svg>`;
+}
+
+// The component's dashed `my-3 border-t border-dashed border-[#2a2926]/35`
+// rule, reproduced as a div since email clients don't apply Tailwind.
+function renderReceiptRule() {
+  return `<div style="margin:12px 0;border-top:1px dashed rgba(42,41,38,0.35);font-size:0;line-height:0;">&nbsp;</div>`;
+}
+
+// The component's `flex justify-between` line — label left, value right,
+// tabular numerals — as a two-cell table row (email HTML has no flexbox).
+function renderReceiptLine(left, right, { bold = false, size } = {}) {
+  const weight = bold ? "font-weight:700;" : "";
+  const fontSize = size ? `font-size:${size}px;` : "";
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="${weight}${fontSize}">${left}</td><td align="right" style="${weight}${fontSize}font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px;">${right}</td></tr></table>`;
+}
+
+// Raw, unformatted number (the component's `plain()` = toFixed(2)); used
+// for line items, as opposed to the Intl-formatted currency on the total.
+function plainNumber(value) {
+  return Math.round(Number(value) || 0).toLocaleString("fr-CM");
+}
+
+function renderReceiptItemLines(items = []) {
+  if (!items.length) {
+    return `<p style="margin:0;">No products recorded.</p>`;
+  }
+  return items
+    .map((item) => {
+      const qty = Number(item.quantity ?? 1) || 1;
+      const lineTotal = qty * (Number(item.price) || 0);
+      return renderReceiptLine(
+        `${qty} ${escapeHtml(item.name)}`,
+        plainNumber(lineTotal)
+      );
+    })
+    .join("");
+}
+
+// Renders the receipt exactly as the ReceiptPrinter component's paper does:
+// same gradient, same dashed rule color/opacity, same sans-serif store-name
+// styling, same monospace body, same tabular item rows, same bold 17px
+// total, same inline-SVG barcode math. No logo, no extra letterhead — the
+// component itself has neither, so this doesn't invent any.
+function renderPaperReceiptHtml({
+  store,
+  address,
+  date,
+  orderNumber,
+  table,
+  message,
+  items = [],
+  taxRate = 0,
+  currency = "XAF",
+  ctaLabel,
+  ctaUrl,
+}) {
+  const seed = seedFromString(orderNumber);
+  const subtotal = items.reduce(
+    (sum, item) => sum + (Number(item.price) || 0) * (item.quantity ?? 1),
+    0
+  );
+  const tax = Math.round(subtotal * taxRate * 100) / 100;
+  const total = subtotal + tax;
+
+  return `
+<div style="background:#f2ede4;padding:32px 12px;">
+  <table role="presentation" width="320" cellpadding="0" cellspacing="0" border="0" align="center" style="max-width:320px;margin:0 auto;background-color:#fffdf8;background-image:linear-gradient(180deg,#f3eee2,#fffdf8 40%,#f7f3e8);border-radius:2px;box-shadow:0 1px 1px rgba(40,30,10,0.2),0 16px 16px rgba(40,30,10,0.2);">
+    <tr>
+      <td style="padding:28px 20px 32px;font-family:'Courier New',Courier,monospace;font-size:12px;line-height:19px;color:#2a2926;">
+        <p style="margin:0;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:19px;font-weight:700;line-height:24px;letter-spacing:-0.03em;">${escapeHtml(store)}</p>
+        <p style="margin:2px 0 0;text-align:center;">${escapeHtml(address)}</p>
+        ${renderReceiptRule()}
+        ${renderReceiptLine(`Order ${escapeHtml(orderNumber)}`, escapeHtml(table))}
+        <p style="margin:0;">${escapeHtml(date)}</p>
+        ${renderReceiptRule()}
+        ${renderReceiptItemLines(items)}
+        ${renderReceiptRule()}
+        ${renderReceiptLine("Subtotal", plainNumber(subtotal))}
+        ${taxRate > 0 ? renderReceiptLine(`Tax ${+(taxRate * 100).toFixed(2)}%`, plainNumber(tax)) : ""}
+        <div style="margin-top:6px;">
+          ${renderReceiptLine("Total", formatMoneyHtml(total, currency), { bold: true, size: 17 })}
+        </div>
+        ${renderReceiptBarcodeSvg(seed)}
+        <p style="margin:8px 0 0;text-align:center;">${escapeHtml(message)}</p>
+        ${
+          ctaLabel && ctaUrl
+            ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:14px auto 0;">
+          <tr><td style="border:1px dashed rgba(42,41,38,0.5);border-radius:8px;padding:7px 14px;">
+            <a href="${escapeHtml(ctaUrl)}" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#2a2926;text-decoration:none;font-weight:700;font-size:12px;">${escapeHtml(ctaLabel)}</a>
+          </td></tr>
+        </table>`
+            : ""
+        }
+      </td>
+    </tr>
+  </table>
+</div>`.trim();
+}
+
+// Pulls the fields the paper receipt needs out of the authoritative order
+// record. Built only from DB-confirmed order data passed in by the caller —
+// never from client-submitted values.
+function buildOrderReceiptEmailHtml(order, { table, message, ctaLabel, ctaUrl } = {}) {
+  const currency = order.currency ?? "XAF";
+  const orderNumber = order.orderId ?? String(order._id ?? "");
+  const items =
+    Array.isArray(order.products) && order.products.length
+      ? order.products.map((p) => ({
+          name: p?.product_details?.name ?? "Item",
+          quantity: Number(p?.quantity ?? 1) || 1,
+          price: Number(p?.price ?? p?.product_details?.price ?? 0) || 0,
+        }))
+      : [];
+  const date = new Date(order.createdAt ?? Date.now()).toLocaleString("en-GB", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  return renderPaperReceiptHtml({
+    store: STORE_NAME,
+    address: "Bonamoussadi, Carrefour Maçon, Douala",
+    date,
+    orderNumber,
+    table,
+    message,
+    items,
+    taxRate: 0,
+    currency,
+    ctaLabel,
+    ctaUrl,
+  });
+}
+
+export async function sendOrderNotificationToAdmin(orderArray = [], overrides = {}) {
   if (!ADMIN_RECEIVE_EMAIL) {
     console.warn(
       "sendOrderNotificationToAdmin: ADMIN_RECEIVE_EMAIL is not set, skipping email notifications."
@@ -930,10 +1120,24 @@ ${addressText}
 ${order.is_guest ? "GUEST ORDER: Yes" : ""}
 `.trim();
 
+    const channelLabel =
+      overrides.channelLabel ??
+      order.metadata?.payunit?.channelLabel ??
+      order.paymentMethod ??
+      "Payunit";
+
+    const html = buildOrderReceiptEmailHtml(order, {
+      table: channelLabel,
+      message: order.is_guest ? "Guest order" : "New sale",
+      ctaLabel: "Open in admin \u2192",
+      ctaUrl: ADMIN_DASHBOARD_URL,
+    });
+
     await sendEmailWithFallback({
       to: ADMIN_RECEIVE_EMAIL,
       subject,
       text,
+      html,
       fromName: customerName,
       fromEmail: ADMIN_EMAIL,
       replyTo: customerEmail !== "N/A" ? customerEmail : undefined,
@@ -961,10 +1165,25 @@ Thank you for shopping with us!
 `.trim();
 
   if (email) {
+    const orderViewUrl =
+      order.is_guest && order.integrityToken
+        ? `${STORE_URL}/success?orderId=${encodeURIComponent(order.orderId ?? "")}&token=${encodeURIComponent(order.integrityToken)}`
+        : `${STORE_URL}/orders`;
+
+    const html = buildOrderReceiptEmailHtml(order, {
+      table:
+        order.paymentMethod ??
+        (order.payment_status === "CASH ON DELIVERY" ? "Cash on Delivery" : "Online"),
+      message: "Thank you for shopping with us",
+      ctaLabel: "View my order \u2192",
+      ctaUrl: orderViewUrl,
+    });
+
     await sendEmailWithFallback({
       to: email,
       subject,
       text: body,
+      html,
       fromName: BRAND_NAME,
       fromEmail: ADMIN_EMAIL,
       replyTo: SUPPORT_EMAIL || undefined,

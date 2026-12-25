@@ -29,6 +29,7 @@ import { DisplayPriceInRupees } from "../utils/DisplayPriceInRupees";
 import { handleClearCart } from "../store/cartProduct";
 import SummaryApi, { callSummaryApi } from "@/backend/contracts/summaryApi";
 import { useGlobalContext } from "@/providers/ReactQueryProvider";
+import ReceiptPrinter from "@/components/ui/ReceiptPrinter";
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
 import { useTranslation } from "react-i18next";
@@ -1583,6 +1584,30 @@ export default function SuccessPageClient({ searchParams: initialParams }) {
                   </footer>
                 </div>
               </div>
+
+              {verificationStatus === "verified" && (
+                <div className="flex flex-col items-center gap-3 py-2">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-gray-400">
+                    Your printed receipt
+                  </p>
+                  <ReceiptPrinter
+                    store="Essentialist Makeup Store"
+                    address="Bonamoussadi, Carrefour Maçon, Douala"
+                    date={normalizedReceipt.issuedOnFormatted}
+                    orderNumber={normalizedReceipt.orderId}
+                    table={normalizedReceipt.paymentMethod || "Online"}
+                    message="Thank you for shopping with us"
+                    currency={normalizedReceipt.currency || "XAF"}
+                    taxRate={0}
+                    tips={[]}
+                    items={normalizedReceipt.items.map((item) => ({
+                      name: item.name,
+                      quantity: item.quantity,
+                      price: item.unitPrice,
+                    }))}
+                  />
+                </div>
+              )}
 
               <div className="flex flex-col  rounded-xl border border-gray-200/80 bg-white/80 p-6 shadow-xl backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
                 <div>
