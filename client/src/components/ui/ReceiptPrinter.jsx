@@ -1,19 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "framer-motion";
 import { cn } from "@/lib/utils";
-
-/* -------------------------------------------------------------------------- */
-/*  Default content — branded for Essentialist Makeup Store                   */
-/* -------------------------------------------------------------------------- */
+import { code128ToRects } from "@/lib/code128";
 
 const DEFAULT_ITEMS = [
-  { name: "Matte Foundation", quantity: 1, price: 9500 },
-  { name: "Setting Powder", quantity: 1, price: 6000 },
-  { name: "Lipstick - Ruby Red", quantity: 2, price: 4500 },
-  { name: "Eyeshadow Palette", quantity: 1, price: 12000 },
+  { name: "Flat white", quantity: 2, price: 4.5 },
+  { name: "Fig & ricotta toast", price: 11 },
+  { name: "Soft eggs, rye", price: 9.5 },
+  { name: "Almond croissant", price: 4.75 },
 ];
 
 const TEAR = 74; // px of pulling before the paper gives
@@ -40,22 +36,18 @@ const feed = (() => {
   return { at, times };
 })();
 
-/* -------------------------------------------------------------------------- */
-/*  Component                                                                 */
-/* -------------------------------------------------------------------------- */
-
 export function ReceiptPrinter({
-  store = "Essentialist Makeup Store",
-  address = "Bonamoussadi, Carrefour Maçon, Douala",
-  date = new Date().toLocaleString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+  store = "Corner & Fig",
+  address = "18 Alder Street",
+  date = "Sat 14 Mar 2026, 10:42",
   orderNumber = "0417",
-  table = "Online",
-  message = "Thank you for shopping with us",
+  table = "Table 6",
+  message = "Come back hungry",
   items = DEFAULT_ITEMS,
-  taxRate = 0,
-  tips = [],
-  defaultTip = 0,
-  currency = "XAF",
+  taxRate = 0.08,
+  tips = [0, 0.1, 0.15, 0.2],
+  defaultTip = 0.15,
+  currency = "USD",
   autoPrint = true,
   onPrint,
   onTear,
@@ -72,12 +64,13 @@ export function ReceiptPrinter({
     setPhase(p);
   };
 
-  const money = (v) => new Intl.NumberFormat("fr-CM", { style: "currency", currency, maximumFractionDigits: 0 }).format(v);
-  const plain = (v) => Math.round(v).toLocaleString("fr-CM");
-  const seed = [...orderNumber].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7); // any order number gives its own bars
+  const money = (v) => new Intl.NumberFormat("en-US", { style: "currency", currency }).format(v);
+  const plain = (v) => v.toFixed(2);
+  // A real, scannable Code128 barcode of the order number — not decorative.
+  const { rects: barcodeRects, totalWidth: barcodeWidth } = code128ToRects(orderNumber, 2);
   const subtotal = items.reduce((s, i) => s + i.price * (i.quantity ?? 1), 0);
-  const tax = Math.round(subtotal * taxRate);
-  const tipValue = Math.round(subtotal * tip);
+  const tax = Math.round(subtotal * taxRate * 100) / 100;
+  const tipValue = Math.round(subtotal * tip * 100) / 100;
   const total = subtotal + tax + tipValue;
 
   const amount = useMotionValue(total);
@@ -218,65 +211,59 @@ export function ReceiptPrinter({
     <div ref={root} className={cn("relative w-full max-w-[340px] select-none pb-10", className)}>
       {/* ------------------------------ Printer ------------------------------ */}
       <motion.div
-        className="relative rounded-[30px] bg-[linear-gradient(180deg,#f06292,#d81b60_46%,#9c1350)] p-4 pb-9 text-[#fff0f4] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.38),inset_0_-3px_6px_rgba(0,0,0,0.4),0_30px_44px_-24px_rgba(90,12,44,0.85)] dark:shadow-[inset_0_1.5px_0_rgba(255,255,255,0.3),inset_0_-3px_6px_rgba(0,0,0,0.5),0_30px_50px_-20px_#000]"
+        className="relative rounded-[30px] bg-[linear-gradient(180deg,#2f6b52,#1d4a38_46%,#143427)] p-4 pb-9 text-[#eaf5ee] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.38),inset_0_-3px_6px_rgba(0,0,0,0.4),0_30px_44px_-24px_rgba(12,44,32,0.85)] dark:shadow-[inset_0_1.5px_0_rgba(255,255,255,0.3),inset_0_-3px_6px_rgba(0,0,0,0.5),0_30px_50px_-20px_#000]"
         animate={{ y: phase === "printing" && !reduce ? [0, 0.7, 0, 0.5, 0] : 0 }}
         transition={phase === "printing" ? { duration: 0.22, repeat: Infinity, ease: "linear" } : { duration: 0.1 }}
       >
-        <div className="flex items-center justify-center gap-2 pb-3">
-          <Image src="/assets/logo.jpg" alt="Essentialist Makeup Store" width={28} height={28} className="rounded-full ring-2 ring-white/70 object-cover" unoptimized />
-          <span className="font-sans text-[14px] font-bold tracking-[-0.01em] text-[#fff0f4]">Essentialist Makeup Store</span>
-        </div>
-
-        <div className="flex h-[74px] items-center justify-between rounded-[18px] bg-[#3a0a1e] px-4 shadow-[inset_0_2px_7px_rgba(0,0,0,0.9),0_1px_0_rgba(255,255,255,0.16)]">
+        <div className="flex h-[74px] items-center justify-between rounded-[18px] bg-[#0c1712] px-4 shadow-[inset_0_2px_7px_rgba(0,0,0,0.9),0_1px_0_rgba(255,255,255,0.16)]">
           <div>
-            <p className="text-[12.5px] text-[#f3c6d6]">Total</p>
-            <motion.p className="text-[27px] font-semibold leading-8 tracking-[-0.035em] tabular-nums text-[#ffe1ec]">{amountText}</motion.p>
+            <p className="text-[12.5px] text-[#a9cdb8]">Total</p>
+            <motion.p className="text-[27px] font-semibold leading-8 tracking-[-0.035em] tabular-nums text-[#d6fbe4]">{amountText}</motion.p>
           </div>
-          <p role="status" className="flex items-center gap-2 text-[13px] text-[#f3c6d6]">
+          <p role="status" className="flex items-center gap-2 text-[13px] text-[#a9cdb8]">
             {status}
             <span aria-hidden className={cn("size-2 rounded-full transition-[background-color,box-shadow] duration-200", phase === "printing" ? "animate-pulse bg-[#ffc14d] shadow-[0_0_8px_#ffc14d]" : "bg-[#53e08d] shadow-[0_0_8px_#53e08d]")} />
           </p>
         </div>
 
-        {tips.length > 0 && (
-          <div className="mt-3 flex items-center gap-2">
-            <div role="radiogroup" aria-label="Tip" className="flex flex-1 gap-1.5">
-              {tips.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  role="radio"
-                  aria-checked={tip === t}
-                  aria-label={t ? `${Math.round(t * 100)}% tip` : "No tip"}
-                  disabled={phase !== "idle"}
-                  onClick={() => setTip(t)}
-                  className={cn(
-                    "h-11 flex-1 rounded-[12px] text-[13.5px] font-semibold tabular-nums outline-none transition-[background-color,color,transform,box-shadow,opacity] duration-100 focus-visible:ring-2 focus-visible:ring-white enabled:active:translate-y-[2px]",
-                    tip === t
-                      ? "translate-y-[1.5px] bg-[#3a0a1e] text-[#ffe1ec] shadow-[inset_0_2px_4px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.14)] [text-shadow:0_0_10px_rgba(255,180,210,0.55)]"
-                      : "bg-[#e05080] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_2.5px_0_#6e0f33] enabled:active:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_0.5px_0_#6e0f33]",
-                    phase !== "idle" && tip !== t && "opacity-55",
-                  )}
-                >
-                  {t ? `${Math.round(t * 100)}%` : "None"}
-                </button>
-              ))}
-            </div>
+        <div className="mt-3 flex items-center gap-2">
+          <div role="radiogroup" aria-label="Tip" className="flex flex-1 gap-1.5">
+            {tips.map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={tip === t}
+                aria-label={t ? `${Math.round(t * 100)}% tip` : "No tip"}
+                disabled={phase !== "idle"}
+                onClick={() => setTip(t)}
+                className={cn(
+                  "h-11 flex-1 rounded-[12px] text-[13.5px] font-semibold tabular-nums outline-none transition-[background-color,color,transform,box-shadow,opacity] duration-100 focus-visible:ring-2 focus-visible:ring-white enabled:active:translate-y-[2px]",
+                  tip === t
+                    ? "translate-y-[1.5px] bg-[#0f2a1f] text-[#d6fbe4] shadow-[inset_0_2px_4px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.14)] [text-shadow:0_0_10px_rgba(110,240,165,0.55)]"
+                    : "bg-[#3b7a60] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_2.5px_0_#0e271c] enabled:active:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_0.5px_0_#0e271c]",
+                  // While paper is out the choice stays readable and only the others step back
+                  phase !== "idle" && tip !== t && "opacity-55",
+                )}
+              >
+                {t ? `${Math.round(t * 100)}%` : "None"}
+              </button>
+            ))}
           </div>
-        )}
+        </div>
         <button
           type="button"
           onClick={press}
           aria-disabled={phase === "printing" || phase === "leaving"}
           className={cn(
-            "relative mt-3 h-[50px] w-full overflow-hidden rounded-[15px] bg-[linear-gradient(180deg,#fff8e8,#efe2c4)] text-[15.5px] font-semibold tracking-[-0.015em] text-[#6e0f33] shadow-[inset_0_1px_0_#fff,0_3px_0_#6e0f33,0_10px_16px_-6px_rgba(0,0,0,0.5)] outline-none transition-[transform,box-shadow] duration-100 active:translate-y-[2px] active:shadow-[inset_0_1px_0_#fff,0_1px_0_#6e0f33,0_4px_8px_-4px_rgba(0,0,0,0.5)] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#d81b60]",
+            "relative mt-3 h-[50px] w-full overflow-hidden rounded-[15px] bg-[linear-gradient(180deg,#fff8e8,#efe2c4)] text-[15.5px] font-semibold tracking-[-0.015em] text-[#1d3a2d] shadow-[inset_0_1px_0_#fff,0_3px_0_#0e271c,0_10px_16px_-6px_rgba(0,0,0,0.5)] outline-none transition-[transform,box-shadow] duration-100 active:translate-y-[2px] active:shadow-[inset_0_1px_0_#fff,0_1px_0_#0e271c,0_4px_8px_-4px_rgba(0,0,0,0.5)] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1d4a38]",
             phase === "printing" && "cursor-default",
           )}
         >
           <AnimatePresence initial={false}>
             <motion.span
               key={action}
-              className={cn("absolute inset-0 grid place-items-center", phase === "printing" && "text-[#6e0f33]/65")}
+              className={cn("absolute inset-0 grid place-items-center", phase === "printing" && "text-[#1d3a2d]/65")}
               initial={{ opacity: 0, y: reduce ? 0 : 10, filter: "blur(3px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               exit={{ opacity: 0, y: reduce ? 0 : -10, filter: "blur(3px)" }}
@@ -288,7 +275,7 @@ export function ReceiptPrinter({
         </button>
 
         {/* Slot, with the stub that stays behind after tearing */}
-        <div aria-hidden className="absolute inset-x-6 bottom-[13px] h-[11px] rounded-full bg-[#2a0515] shadow-[inset_0_2px_4px_#000,0_1px_0_rgba(255,255,255,0.22)]">
+        <div aria-hidden className="absolute inset-x-6 bottom-[13px] h-[11px] rounded-full bg-[#050b08] shadow-[inset_0_2px_4px_#000,0_1px_0_rgba(255,255,255,0.22)]">
           {cut && <span className="absolute inset-x-[15px] top-[5px] h-[8px] bg-[#e9e3d4]" style={{ mask: `${TEETH_DOWN} 50%/9px 100%`, WebkitMask: `${TEETH_DOWN} 50%/9px 100%` }} />}
         </div>
       </motion.div>
@@ -317,10 +304,7 @@ export function ReceiptPrinter({
                   : { mask: `${TEETH_DOWN} 50%/9px 100%`, WebkitMask: `${TEETH_DOWN} 50%/9px 100%` }
               }
             >
-              <div className="flex flex-col items-center">
-                <Image src="/assets/logo.jpg" alt={store} width={44} height={44} className="rounded-full object-cover" unoptimized />
-                <p className="mt-1.5 text-center font-sans text-[19px] font-bold leading-6 tracking-[-0.03em]">{store}</p>
-              </div>
+              <p className="text-center font-sans text-[19px] font-bold leading-6 tracking-[-0.03em]">{store}</p>
               <p className="mt-0.5 text-center">{address}</p>
               <div className={rule} />
               <p className={line}>
@@ -342,12 +326,10 @@ export function ReceiptPrinter({
                 <span>Subtotal</span>
                 <span className="tabular-nums">{plain(subtotal)}</span>
               </p>
-              {taxRate > 0 && (
-                <p className={line}>
-                  <span>Tax {+(taxRate * 100).toFixed(2)}%</span>
-                  <span className="tabular-nums">{plain(tax)}</span>
-                </p>
-              )}
+              <p className={line}>
+                <span>Tax {+(taxRate * 100).toFixed(2)}%</span>
+                <span className="tabular-nums">{plain(tax)}</span>
+              </p>
               {tip > 0 && (
                 <p className={line}>
                   <span>Tip {Math.round(tip * 100)}%</span>
@@ -358,9 +340,9 @@ export function ReceiptPrinter({
                 <span>Total</span>
                 <span className="tabular-nums tracking-[-0.03em]">{money(total)}</span>
               </p>
-              <svg viewBox="0 0 220 34" preserveAspectRatio="none" className="mt-4 h-[34px] w-full" aria-hidden>
-                {Array.from({ length: 55 }, (_, i) => (
-                  <rect key={i} x={i * 4} width={[1.3, 2.6, 1.3, 3.2, 0, 2][(i * 13 + seed + ((i * i) % 7)) % 6]} height={34} fill="#2a2926" />
+              <svg viewBox={`0 0 ${barcodeWidth} 34`} preserveAspectRatio="none" className="mt-4 h-[34px] w-full" aria-hidden>
+                {barcodeRects.map((r) => (
+                  <rect key={r.x} x={r.x} width={r.width} height={34} fill="#2a2926" />
                 ))}
               </svg>
               <p className="mt-2 text-center">{message}</p>

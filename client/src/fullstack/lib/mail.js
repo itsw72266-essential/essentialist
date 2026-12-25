@@ -477,6 +477,7 @@ import twilio from "twilio";
 import sendEmail from "../config/sendEmail.js";
 import AddressModel from "../models/address.model.js";
 import UserModel from "../models/user.model.js";
+import { code128ToRects } from "../../lib/code128.js";
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
 const ADMIN_EMAIL_PASS = process.env.ADMIN_EMAIL_PASS;
@@ -888,6 +889,7 @@ const STORE_URL = stripTrailingSlashLocal(
   process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://esmakeupstore.com"
 );
 const ADMIN_DASHBOARD_URL = `${STORE_URL}/dashboard`;
+const STORE_LOGO_URL = `${STORE_URL}/assets/logo-mark.png`;
 
 function stripTrailingSlashLocal(value = "") {
   return value.toString().trim().replace(/\/+$/, "");
@@ -915,27 +917,15 @@ function formatMoneyHtml(value, currency = "XAF") {
   }
 }
 
-// A short, stable seed derived from a receipt's own reference, so the same
-// order always renders the same decorative barcode pattern (purely cosmetic
-// — never used to look anything up). Identical formula to the on-site
-// ReceiptPrinter component's `seed`.
-function seedFromString(value = "") {
-  return [...String(value)].reduce(
-    (hash, char) => (hash * 31 + char.charCodeAt(0)) % 9973,
-    7
-  );
-}
-
-// Same bar count/width table and index formula as the ReceiptPrinter
-// component's <svg> barcode — a real inline SVG, not a table-cell fake, so
-// it's a pixel-for-pixel match of what's on the success page.
-function renderReceiptBarcodeSvg(seed) {
-  const widths = [1.3, 2.6, 1.3, 3.2, 0, 2];
-  const rects = Array.from({ length: 55 }, (_, i) => {
-    const w = widths[(i * 13 + seed + ((i * i) % 7)) % 6];
-    return `<rect x="${i * 4}" width="${w}" height="34" fill="#2a2926"/>`;
-  }).join("");
-  return `<svg viewBox="0 0 220 34" preserveAspectRatio="none" role="presentation" style="display:block;width:100%;height:34px;margin-top:16px;">${rects}</svg>`;
+// A real, scannable Code128 barcode of the order number — same encoder the
+// on-site ReceiptPrinter component uses, so it's not just a decorative
+// pattern in either place.
+function renderReceiptBarcodeSvg(orderNumber) {
+  const { rects, totalWidth } = code128ToRects(orderNumber, 2);
+  const bars = rects
+    .map((r) => `<rect x="${r.x}" width="${r.width}" height="34" fill="#2a2926"/>`)
+    .join("");
+  return `<svg viewBox="0 0 ${totalWidth} 34" preserveAspectRatio="none" role="presentation" style="display:block;width:100%;height:34px;margin-top:16px;">${bars}</svg>`;
 }
 
 // The component's dashed `my-3 border-t border-dashed border-[#2a2926]/35`
@@ -966,10 +956,15 @@ function renderReceiptItemLines(items = []) {
     .map((item) => {
       const qty = Number(item.quantity ?? 1) || 1;
       const lineTotal = qty * (Number(item.price) || 0);
-      return renderReceiptLine(
-        `${qty} ${escapeHtml(item.name)}`,
-        plainNumber(lineTotal)
-      );
+      const label = item.image
+        ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td style="padding-right:8px;vertical-align:middle;">
+              <img src="${escapeHtml(item.image)}" width="28" height="28" alt="" style="display:block;border-radius:4px;object-fit:cover;border:1px solid rgba(42,41,38,0.2);" />
+            </td>
+            <td style="vertical-align:middle;">${qty} ${escapeHtml(item.name)}</td>
+          </tr></table>`
+        : `${qty} ${escapeHtml(item.name)}`;
+      return renderReceiptLine(label, plainNumber(lineTotal));
     })
     .join("");
 }
@@ -991,8 +986,11 @@ function renderPaperReceiptHtml({
   currency = "XAF",
   ctaLabel,
   ctaUrl,
+  logoUrl,
+  letterhead,
+  detailsRows,
+  footerNote,
 }) {
-  const seed = seedFromString(orderNumber);
   const subtotal = items.reduce(
     (sum, item) => sum + (Number(item.price) || 0) * (item.quantity ?? 1),
     0
@@ -1000,13 +998,30 @@ function renderPaperReceiptHtml({
   const tax = Math.round(subtotal * taxRate * 100) / 100;
   const total = subtotal + tax;
 
-  return `
-<div style="background:#f2ede4;padding:32px 12px;">
-  <table role="presentation" width="320" cellpadding="0" cellspacing="0" border="0" align="center" style="max-width:320px;margin:0 auto;background-color:#fffdf8;background-image:linear-gradient(180deg,#f3eee2,#fffdf8 40%,#f7f3e8);border-radius:2px;box-shadow:0 1px 1px rgba(40,30,10,0.2),0 16px 16px rgba(40,30,10,0.2);">
+  // The component's paper background, literally: bg-[linear-gradient(180deg,
+  // #f3eee2,#fffdf8_40%,#f7f3e8)]. No substitute image, no alternate
+  // fallback color invented — just that gradient, same as the component.
+  const PAPER_GRADIENT = "linear-gradient(180deg,#f3eee2,#fffdf8 40%,#f7f3e8)";
+
+  const body = `
+<div class="receipt-bg" style="background:#f2ede4;padding:32px 12px;" bgcolor="#f2ede4">
+  <table role="presentation" width="320" cellpadding="0" cellspacing="0" border="0" align="center" bgcolor="#f3eee2" class="receipt-card" style="max-width:320px;margin:0 auto;background:${PAPER_GRADIENT};border-radius:2px;box-shadow:0 1px 1px rgba(40,30,10,0.2),0 16px 16px rgba(40,30,10,0.2);">
     <tr>
-      <td style="padding:28px 20px 32px;font-family:'Courier New',Courier,monospace;font-size:12px;line-height:19px;color:#2a2926;">
+      <td class="receipt-paper" bgcolor="#f3eee2" style="padding:28px 20px 32px;font-family:'Courier New',Courier,monospace;font-size:12px;line-height:19px;color:#2a2926;background:${PAPER_GRADIENT};">
+        ${
+          logoUrl
+            ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 0 8px;"><tr><td align="center">
+          <img src="${escapeHtml(logoUrl)}" width="40" height="40" alt="" style="display:block;border-radius:10px;" />
+        </td></tr></table>`
+            : ""
+        }
         <p style="margin:0;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:19px;font-weight:700;line-height:24px;letter-spacing:-0.03em;">${escapeHtml(store)}</p>
         <p style="margin:2px 0 0;text-align:center;">${escapeHtml(address)}</p>
+        ${
+          letterhead
+            ? `<p style="margin:10px 0 0;text-align:center;font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#c3176a;">${escapeHtml(letterhead)}</p>`
+            : ""
+        }
         ${renderReceiptRule()}
         ${renderReceiptLine(`Order ${escapeHtml(orderNumber)}`, escapeHtml(table))}
         <p style="margin:0;">${escapeHtml(date)}</p>
@@ -1014,11 +1029,19 @@ function renderPaperReceiptHtml({
         ${renderReceiptItemLines(items)}
         ${renderReceiptRule()}
         ${renderReceiptLine("Subtotal", plainNumber(subtotal))}
-        ${taxRate > 0 ? renderReceiptLine(`Tax ${+(taxRate * 100).toFixed(2)}%`, plainNumber(tax)) : ""}
+        ${renderReceiptLine(`Tax ${+(taxRate * 100).toFixed(2)}%`, plainNumber(tax))}
         <div style="margin-top:6px;">
-          ${renderReceiptLine("Total", formatMoneyHtml(total, currency), { bold: true, size: 17 })}
+          ${renderReceiptLine("Total", `<span style="letter-spacing:-0.03em;">${formatMoneyHtml(total, currency)}</span>`, { bold: true, size: 17 })}
         </div>
-        ${renderReceiptBarcodeSvg(seed)}
+        ${
+          Array.isArray(detailsRows) && detailsRows.length
+            ? `${renderReceiptRule()}${detailsRows
+                .map((row) => renderReceiptLine(escapeHtml(row.label), escapeHtml(row.value)))
+                .join("")}`
+            : ""
+        }
+        ${renderReceiptBarcodeSvg(orderNumber)}
+        <p style="margin:4px 0 0;text-align:center;font-size:10px;letter-spacing:0.08em;color:rgba(42,41,38,0.6);">${escapeHtml(orderNumber)}</p>
         <p style="margin:8px 0 0;text-align:center;">${escapeHtml(message)}</p>
         ${
           ctaLabel && ctaUrl
@@ -1029,25 +1052,75 @@ function renderPaperReceiptHtml({
         </table>`
             : ""
         }
+        ${
+          footerNote
+            ? `<p style="margin:10px 0 0;text-align:center;font-size:9px;letter-spacing:0.1em;color:rgba(42,41,38,0.45);">${escapeHtml(footerNote)}</p>`
+            : ""
+        }
       </td>
     </tr>
   </table>
-</div>`.trim();
+</div>`;
+
+  // Gmail's mobile apps auto-"dark mode" an email by inverting a light
+  // background + dark text pattern like this receipt's. The standard
+  // `color-scheme`/`supported-color-schemes` meta tags are NOT honored by
+  // the Gmail Android/iOS apps (only by Apple Mail / Outlook.com), so they're
+  // kept here only as a no-cost fallback for clients that do respect them.
+  // The technique that actually works in Gmail's apps exploits its own
+  // rendering markup: Gmail wraps every message body in `<u></u><div
+  // class="body">`, so a `u + .body ...` selector in a <style> block only
+  // ever matches *inside Gmail*, letting us force the real styling back
+  // without touching any other client (see Litmus/Email on Acid's Gmail
+  // dark mode guidance). The color forced back here is the component's own
+  // gradient, not a substitute flat color.
+  return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light only" />
+<meta name="supported-color-schemes" content="light only" />
+<style>
+  :root { color-scheme: light only; supported-color-schemes: light only; }
+  body, .receipt-bg { background: #f2ede4 !important; }
+  .receipt-card, .receipt-paper { background: ${PAPER_GRADIENT} !important; }
+  .receipt-paper, .receipt-paper * { color: #2a2926 !important; }
+  table, td { border-collapse: collapse; }
+  /* Gmail app-specific override — see comment above. */
+  u + .body .receipt-bg { background: #f2ede4 !important; }
+  u + .body .receipt-card, u + .body .receipt-paper { background: ${PAPER_GRADIENT} !important; }
+  u + .body .receipt-paper, u + .body .receipt-paper * { color: #2a2926 !important; }
+</style>
+</head>
+<body class="body" style="margin:0;padding:0;background:#f2ede4;">
+${body.trim()}
+</body>
+</html>`;
 }
 
 // Pulls the fields the paper receipt needs out of the authoritative order
 // record. Built only from DB-confirmed order data passed in by the caller —
 // never from client-submitted values.
-function buildOrderReceiptEmailHtml(order, { table, message, ctaLabel, ctaUrl } = {}) {
+function buildOrderReceiptEmailHtml(
+  order,
+  { table, message, ctaLabel, ctaUrl, logoUrl, letterhead, detailsRows, footerNote } = {}
+) {
   const currency = order.currency ?? "XAF";
   const orderNumber = order.orderId ?? String(order._id ?? "");
   const items =
     Array.isArray(order.products) && order.products.length
-      ? order.products.map((p) => ({
-          name: p?.product_details?.name ?? "Item",
-          quantity: Number(p?.quantity ?? 1) || 1,
-          price: Number(p?.price ?? p?.product_details?.price ?? 0) || 0,
-        }))
+      ? order.products.map((p) => {
+          const image = Array.isArray(p?.product_details?.image)
+            ? p.product_details.image[0]
+            : p?.product_details?.image;
+          return {
+            name: p?.product_details?.name ?? "Item",
+            quantity: Number(p?.quantity ?? 1) || 1,
+            price: Number(p?.price ?? p?.product_details?.price ?? 0) || 0,
+            image: image || null,
+          };
+        })
       : [];
   const date = new Date(order.createdAt ?? Date.now()).toLocaleString("en-GB", {
     weekday: "short",
@@ -1070,6 +1143,10 @@ function buildOrderReceiptEmailHtml(order, { table, message, ctaLabel, ctaUrl } 
     currency,
     ctaLabel,
     ctaUrl,
+    logoUrl,
+    letterhead,
+    detailsRows,
+    footerNote,
   });
 }
 
@@ -1129,8 +1206,16 @@ ${order.is_guest ? "GUEST ORDER: Yes" : ""}
     const html = buildOrderReceiptEmailHtml(order, {
       table: channelLabel,
       message: order.is_guest ? "Guest order" : "New sale",
-      ctaLabel: "Open in admin \u2192",
+      ctaLabel: `Open in ${STORE_NAME} Admin \u2192`,
       ctaUrl: ADMIN_DASHBOARD_URL,
+      logoUrl: STORE_LOGO_URL,
+      letterhead: `Internal notification \u2022 ${order.is_guest ? "Guest order" : "New sale"}`,
+      detailsRows: [
+        { label: "Customer", value: customerName },
+        { label: "Email", value: customerEmail },
+        { label: "Order ID", value: order.orderId ?? String(order._id ?? "") },
+      ],
+      footerNote: "* AUTOMATED ORDER DISPATCH *",
     });
 
     await sendEmailWithFallback({
@@ -1177,6 +1262,7 @@ Thank you for shopping with us!
       message: "Thank you for shopping with us",
       ctaLabel: "View my order \u2192",
       ctaUrl: orderViewUrl,
+      logoUrl: STORE_LOGO_URL,
     });
 
     await sendEmailWithFallback({
