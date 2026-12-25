@@ -38,17 +38,24 @@ function runInBackground(label, task) {
 async function notifyPayunitSuccessIfNeeded(orderWithProof, overrides = {}) {
   if (!orderWithProof?._id) return orderWithProof;
 
-  const alreadyNotified = Boolean(
-    orderWithProof.metadata?.notifications?.orderEmailSentAt
-  );
-  if (alreadyNotified) return orderWithProof;
-
-  await OrderModel.updateOne(
-    { _id: orderWithProof._id },
+  // Idempotency: the webhook and the order-status poll can both observe the
+  // same success at nearly the same time, so a read-then-write guard (read
+  // the flag, then set it) is a race — two concurrent callers can both read
+  // "not yet notified" before either writes. Claim the notification
+  // atomically with a single conditional update: only the request whose
+  // update actually matches a document (i.e. the flag was still unset) goes
+  // on to send email. Every other concurrent/duplicate call — including a
+  // retried webhook delivery — gets `null` back and returns immediately.
+  const claimed = await OrderModel.findOneAndUpdate(
+    {
+      _id: orderWithProof._id,
+      "metadata.notifications.orderEmailSentAt": { $exists: false },
+    },
     { $set: { "metadata.notifications.orderEmailSentAt": new Date() } }
   );
+  if (!claimed) return orderWithProof;
 
-  await sendOrderNotificationToAdmin([orderWithProof]);
+  await sendOrderNotificationToAdmin([orderWithProof], overrides);
   await sendOrderNotificationToCustomer(orderWithProof);
 
   await sendPayunitPaymentNotification({
