@@ -7,21 +7,22 @@ import toast from 'react-hot-toast'
 import AxiosToastError from '@/lib/axiosToastError'
 import { IoClose } from "react-icons/io5";
 import { useGlobalContext } from '@/providers/ReactQueryProvider'
+import { CAMEROON_REGIONS, getCitiesForRegion } from '@/lib/cameroonLocations'
 
 const EditAddressDetails = ({close, data}) => {
-    const { register, handleSubmit,reset } = useForm({
+    const { register, handleSubmit,reset, watch } = useForm({
         defaultValues : {
             _id : data._id,
             userId : data.userId,
             address_line :data.address_line,
             city : data.city,
             state : data.state,
-            country : data.country,
-            pincode : data.pincode,
-            mobile : data.mobile 
+            mobile : data.mobile
         }
     })
     const { fetchAddress } = useGlobalContext()
+    const selectedRegion = watch("state")
+    const cityOptions = getCitiesForRegion(selectedRegion)
 
     const onSubmit = async(data)=>{
         try {
@@ -32,8 +33,10 @@ const EditAddressDetails = ({close, data}) => {
                     address_line :data.address_line,
                     city : data.city,
                     state : data.state,
-                    country : data.country,
-                    pincode : data.pincode,
+                    // Store only ships within Cameroon, which has no postal/zip
+                    // code system for most addresses — country is fixed and
+                    // pincode is never collected.
+                    country : "Cameroon",
                     mobile : data.mobile
                 }
             })
@@ -72,40 +75,33 @@ const EditAddressDetails = ({close, data}) => {
                     />
                 </div>
                 <div className='grid gap-1'>
-                    <label htmlFor='city'>City :</label>
+                    <label htmlFor='state'>Region :</label>
+                    <select
+                        id='state'
+                        className='border bg-blue-50 p-2 rounded'
+                        {...register("state",{required : true})}
+                    >
+                        <option value=''>Select a region</option>
+                        {CAMEROON_REGIONS.map((region) => (
+                            <option key={region.isoCode} value={region.name}>{region.name}</option>
+                        ))}
+                    </select>
+                </div>
+                <div className='grid gap-1'>
+                    <label htmlFor='city'>City/Town :</label>
                     <input
                         type='text'
-                        id='city' 
+                        id='city'
+                        list='edit-address-city-options'
+                        placeholder='e.g. Douala'
                         className='border bg-blue-50 p-2 rounded'
                         {...register("city",{required : true})}
                     />
-                </div>
-                <div className='grid gap-1'>
-                    <label htmlFor='state'>State :</label>
-                    <input
-                        type='text'
-                        id='state' 
-                        className='border bg-blue-50 p-2 rounded'
-                        {...register("state",{required : true})}
-                    />
-                </div>
-                <div className='grid gap-1'>
-                    <label htmlFor='pincode'>Pincode :</label>
-                    <input
-                        type='text'
-                        id='pincode' 
-                        className='border bg-blue-50 p-2 rounded'
-                        {...register("pincode",{required : true})}
-                    />
-                </div>
-                <div className='grid gap-1'>
-                    <label htmlFor='country'>Country :</label>
-                    <input
-                        type='text'
-                        id='country' 
-                        className='border bg-blue-50 p-2 rounded'
-                        {...register("country",{required : true})}
-                    />
+                    <datalist id='edit-address-city-options'>
+                        {cityOptions.map((city) => (
+                            <option key={city} value={city} />
+                        ))}
+                    </datalist>
                 </div>
                 <div className='grid gap-1'>
                     <label htmlFor='mobile'>Mobile No. :</label>

@@ -1,476 +1,3 @@
-// import nodemailer from "nodemailer";
-// import twilio from "twilio";
-// import sendEmail from "../config/sendEmail.js";
-// import AddressModel from "../models/address.model.js";
-
-// const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-// const ADMIN_EMAIL_PASS = process.env.ADMIN_EMAIL_PASS;
-// const ADMIN_RECEIVE_EMAIL = process.env.ADMIN_RECEIVE_EMAIL;
-// const BRAND_NAME = process.env.BRAND_NAME ?? "Customer Service";
-// const SUPPORT_EMAIL =
-//   process.env.SUPPORT_EMAIL || ADMIN_EMAIL || ADMIN_RECEIVE_EMAIL;
-
-// function extractEmailAddress(input) {
-//   if (!input) return null;
-//   const match = input.match(/<([^>]+)>/);
-//   if (match) return match[1];
-//   if (input.includes("@")) return input;
-//   return null;
-// }
-
-// const RESEND_SENDER_EMAIL =
-//   extractEmailAddress(process.env.RESEND_SENDER) ?? "onboarding@resend.dev";
-
-// export const transporter = nodemailer.createTransport({
-//   service: "Gmail",
-//   auth: {
-//     user: ADMIN_EMAIL,
-//     pass: ADMIN_EMAIL_PASS,
-//   },
-// });
-
-// const canUseTwilio =
-//   Boolean(process.env.TWILIO_ACCOUNT_SID) &&
-//   Boolean(process.env.TWILIO_AUTH_TOKEN) &&
-//   Boolean(process.env.TWILIO_WHATSAPP_FROM);
-
-// let twilioClient = null;
-// if (canUseTwilio) {
-//   twilioClient = twilio(
-//     process.env.TWILIO_ACCOUNT_SID,
-//     process.env.TWILIO_AUTH_TOKEN
-//   );
-// }
-
-// function normaliseWhatsAppPhone(phone) {
-//   if (!phone) return null;
-
-//   const sanitized = phone.replace(/[^\d+]/g, "");
-//   if (!sanitized) return null;
-
-//   if (sanitized.startsWith("+")) {
-//     return sanitized;
-//   }
-
-//   const defaultCode = process.env.DEFAULT_WHATSAPP_COUNTRY_CODE ?? "";
-//   if (defaultCode.startsWith("+")) {
-//     return `${defaultCode}${sanitized}`;
-//   }
-//   if (defaultCode) {
-//     return `+${defaultCode}${sanitized}`;
-//   }
-
-//   return null;
-// }
-
-// async function sendWhatsAppMessage({ to, body }) {
-//   if (!twilioClient) {
-//     console.info(
-//       "sendWhatsAppMessage: Twilio not configured, skipping WhatsApp notification."
-//     );
-//     return;
-//   }
-
-//   const recipient = normaliseWhatsAppPhone(to);
-//   if (!recipient) {
-//     console.warn(
-//       "sendWhatsAppMessage: invalid phone number, skipping WhatsApp notification."
-//     );
-//     return;
-//   }
-
-//   try {
-//     await twilioClient.messages.create({
-//       from: `whatsapp:${process.env.TWILIO_WHATSAPP_FROM}`,
-//       to: `whatsapp:${recipient}`,
-//       body,
-//     });
-//   } catch (error) {
-//     console.error("sendWhatsAppMessage: failed to send WhatsApp message", error?.stack || error?.message || String(error));
-//   }
-// }
-
-// async function sendEmailWithFallback({
-//   to,
-//   subject,
-//   text,
-//   html,
-//   replyTo,
-//   fromName,
-//   fromEmail,
-// }) {
-//   const recipients = Array.isArray(to)
-//     ? to.filter(Boolean)
-//     : [to].filter(Boolean);
-
-//   if (!recipients.length) {
-//     console.warn("sendEmailWithFallback: no recipients provided");
-//     return false;
-//   }
-
-//   const resolvedFromName = fromName ?? BRAND_NAME;
-//   const resolvedFromEmail = fromEmail ?? ADMIN_EMAIL;
-//   const plainText = text && text.trim().length ? text : undefined;
-//   const htmlBody =
-//     html ??
-//     (plainText
-//       ? `<pre style="white-space:pre-wrap">${plainText}</pre>`
-//       : undefined);
-
-//   if (process.env.RESEND_API) {
-//     const resendFrom = `${resolvedFromName} <${RESEND_SENDER_EMAIL}>`;
-//     const resendResult = await sendEmail({
-//       sendTo: recipients,
-//       subject,
-//       html: htmlBody,
-//       text: plainText,
-//       replyTo,
-//       from: resendFrom,
-//     });
-
-//     if (resendResult?.success) {
-//       return true;
-//     }
-
-//     console.warn(
-//       "sendEmailWithFallback: Resend delivery failed, attempting Nodemailer fallback."
-//     );
-//   }
-
-//   try {
-//     await transporter.sendMail({
-//       from: `"${resolvedFromName}" <${resolvedFromEmail}>`,
-//       to: recipients,
-//       subject,
-//       text: plainText,
-//       html: htmlBody,
-//       replyTo,
-//     });
-//     return true;
-//   } catch (error) {
-//     console.error("sendEmailWithFallback: transporter send failed", error);
-//     return false;
-//   }
-// }
-
-// function formatProductsForEmail(products = []) {
-//   if (!Array.isArray(products) || !products.length) {
-//     return "No products listed.";
-//   }
-
-//   return products
-//     .map((prod, idx) => {
-//       const images = Array.isArray(prod.product_details?.image)
-//         ? prod.product_details.image.join(", ")
-//         : prod.product_details?.image ?? "N/A";
-
-//       return `#${idx + 1}
-//   Product: ${prod.product_details?.name ?? "N/A"}
-//   Qty: ${prod.quantity ?? 0}
-//   Price: ${prod.price ?? 0}
-//   Images: ${images}`.trim();
-//     })
-//     .join("\n\n");
-// }
-
-// function formatAddress(addressObj) {
-//   if (!addressObj || typeof addressObj !== "object") return "N/A";
-
-//   return [
-//     addressObj.address_line,
-//     `${addressObj.city ?? ""}${addressObj.state ? `, ${addressObj.state}` : ""}`,
-//     `${addressObj.country ?? ""} ${addressObj.pincode ?? ""}`.trim(),
-//     addressObj.mobile ? `Mobile: ${addressObj.mobile}` : null,
-//   ]
-//     .filter(Boolean)
-//     .join("\n");
-// }
-
-// async function resolveAddressObject(order) {
-//   let addressObj = order?.delivery_address ?? null;
-//   if (
-//     addressObj &&
-//     typeof addressObj === "string" &&
-//     addressObj.length >= 12
-//   ) {
-//     try {
-//       addressObj = await AddressModel.findById(addressObj).lean();
-//     } catch (error) {
-//       console.error(
-//         "resolveAddressObject: failed to look up address by id",
-//         error
-//       );
-//       addressObj = null;
-//     }
-//   }
-//   return addressObj ?? order?.delivery_address ?? null;
-// }
-
-// function resolveCustomerContact(order, addressObj) {
-//   const name =
-//     addressObj?.name ??
-//     order?.contact_info?.name ??
-//     order?.customer?.name ??
-//     "Customer";
-
-//   const email =
-//     order?.contact_info?.customer_email ??
-//     order?.contact_info?.email ??
-//     addressObj?.customer_email ??
-//     order?.customer?.email ??
-//     null;
-
-//   const phone =
-//     order?.contact_info?.mobile ??
-//     order?.contact_info?.phone ??
-//     addressObj?.mobile ??
-//     order?.customer?.phone ??
-//     null;
-
-//   return { name, email, phone };
-// }
-
-// function formatOrderEmailForCustomer(order, addressObj) {
-//   const addressText = formatAddress(addressObj ?? order?.delivery_address);
-//   const paymentStatus =
-//     order?.payment_status ?? order?.paymentStatus ?? "Processing";
-//   const paymentMethod =
-//     order?.paymentMethod ??
-//     order?.payment_method ??
-//     (paymentStatus === "CASH ON DELIVERY" ? "Cash on Delivery" : "Online");
-
-//   return `
-// Order ID: ${order?.orderId ?? order?._id ?? "N/A"}
-// Payment Status: ${paymentStatus}
-// Payment Method: ${paymentMethod}
-
-// Products:
-// ${formatProductsForEmail(order?.products)}
-
-// Total: ${order?.totalAmt ?? order?.subTotalAmt ?? 0}
-
-// Delivery Address:
-// ${addressText}
-// `.trim();
-// }
-
-// export async function sendOrderNotificationToAdmin(orderArray = []) {
-//   if (!ADMIN_RECEIVE_EMAIL) {
-//     console.warn(
-//       "sendOrderNotificationToAdmin: ADMIN_RECEIVE_EMAIL is not set, skipping email notifications."
-//     );
-//     return;
-//   }
-
-//   for (const order of orderArray) {
-//     let addressObj = order.delivery_address;
-//     if (
-//       addressObj &&
-//       typeof addressObj === "string" &&
-//       addressObj.length >= 12
-//     ) {
-//       try {
-//         addressObj = await AddressModel.findById(addressObj).lean();
-//       } catch (error) {
-//         console.error(
-//           "sendOrderNotificationToAdmin: failed to look up address by id",
-//           error
-//         );
-//         addressObj = null;
-//       }
-//     }
-
-//     const addressText = formatAddress(addressObj ?? order.delivery_address);
-//     const customerName =
-//       addressObj?.name ?? order.contact_info?.name ?? "Customer";
-//     const customerEmail =
-//       order.contact_info?.customer_email ??
-//       addressObj?.customer_email ??
-//       "N/A";
-//     const customerPhone =
-//       order.contact_info?.mobile ?? addressObj?.mobile ?? "N/A";
-
-//     const subject = `${
-//       order.is_guest ? "[GUEST] " : ""
-//     }New Order: ${order.orderId}`;
-//     const text = `
-// Order ID: ${order.orderId}
-// Products:
-// ${formatProductsForEmail(order.products)}
-
-// Total: ${order.totalAmt ?? order.subTotalAmt ?? 0}
-// Customer Name: ${customerName}
-// Customer Email: ${customerEmail}
-// Customer Phone: ${customerPhone}
-// Customer Address:
-// ${addressText}
-// ${order.is_guest ? "GUEST ORDER: Yes" : ""}
-// `.trim();
-
-//     await sendEmailWithFallback({
-//       to: ADMIN_RECEIVE_EMAIL,
-//       subject,
-//       text,
-//       fromName: customerName,
-//       fromEmail: ADMIN_EMAIL,
-//       replyTo: customerEmail !== "N/A" ? customerEmail : undefined,
-//     });
-//   }
-// }
-
-// export async function sendOrderNotificationToCustomer(order) {
-//   if (!order) return;
-
-//   const addressObj = await resolveAddressObject(order);
-//   const { name, email, phone } = resolveCustomerContact(order, addressObj);
-
-//   const subject = `Order Confirmation: ${order.orderId ?? order._id ?? ""}`;
-//   const body = `
-// Hi ${name},
-
-// Thank you for your order! We have received it successfully.
-
-// ${formatOrderEmailForCustomer(order, addressObj)}
-
-// If you have any questions, please reply to this email.
-
-// Thank you for shopping with us!
-// `.trim();
-
-//   if (email) {
-//     await sendEmailWithFallback({
-//       to: email,
-//       subject,
-//       text: body,
-//       fromName: BRAND_NAME,
-//       fromEmail: ADMIN_EMAIL,
-//       replyTo: SUPPORT_EMAIL || undefined,
-//     });
-//   }
-
-//   if (phone) {
-//     const whatsappBody = `Hi ${name}, we received your order ${
-//       order.orderId ?? order._id ?? ""
-//     }. Total: ${order.totalAmt ?? order.subTotalAmt ?? 0}. Thank you for shopping with us!`;
-//     await sendWhatsAppMessage({ to: phone, body: whatsappBody });
-//   }
-// }
-
-// export async function sendPayunitPaymentNotification({
-//   orderId,
-//   transactionId,
-//   amount,
-//   currency = "XAF",
-//   status,
-//   channel,
-//   customerName,
-//   customerEmail,
-//   customerPhone,
-// } = {}) {
-//   const resolvedOrderId = orderId ?? transactionId ?? "N/A";
-//   const resolvedStatus = status ?? "UNKNOWN";
-//   const channelLabel = channel ?? "Payunit";
-
-//   const adminSubject = `Payment ${resolvedStatus}: ${resolvedOrderId}`;
-//   const adminBody = `
-// Payment Update (Payunit)
-
-// Order ID: ${resolvedOrderId}
-// Transaction ID: ${transactionId ?? "N/A"}
-// Status: ${resolvedStatus}
-// Channel: ${channelLabel}
-// Amount: ${amount ?? "N/A"} ${currency}
-
-// Customer Name: ${customerName ?? "N/A"}
-// Customer Email: ${customerEmail ?? "N/A"}
-// Customer Phone: ${customerPhone ?? "N/A"}
-// `.trim();
-
-//   if (ADMIN_RECEIVE_EMAIL) {
-//     await sendEmailWithFallback({
-//       to: ADMIN_RECEIVE_EMAIL,
-//       subject: adminSubject,
-//       text: adminBody,
-//       fromName: "Payments Robot",
-//       fromEmail: ADMIN_EMAIL,
-//     });
-//   }
-
-//   if (customerEmail) {
-//     const customerSubject = `Payment ${resolvedStatus}: ${resolvedOrderId}`;
-//     const customerBody = `
-// Hi ${customerName ?? "Customer"},
-
-// We have received your payment.
-
-// Order ID: ${resolvedOrderId}
-// Status: ${resolvedStatus}
-// Channel: ${channelLabel}
-// Amount: ${amount ?? "N/A"} ${currency}
-
-// Thank you for shopping with us!
-// `.trim();
-
-//     await sendEmailWithFallback({
-//       to: customerEmail,
-//       subject: customerSubject,
-//       text: customerBody,
-//       fromName: BRAND_NAME,
-//       fromEmail: ADMIN_EMAIL,
-//       replyTo: SUPPORT_EMAIL || undefined,
-//     });
-//   }
-
-//   if (customerPhone) {
-//     const whatsappBody = `Hi ${customerName ?? "Customer"}, your payment (${resolvedStatus}) for order ${resolvedOrderId} was received. Amount: ${amount ?? "N/A"} ${currency}. Thank you!`;
-//     await sendWhatsAppMessage({ to: customerPhone, body: whatsappBody });
-//   }
-// }
-
-// export async function sendDeliveryConfirmationNotification(order) {
-//   if (!order) return;
-
-//   const customerEmail =
-//     order.contact_info?.customer_email ??
-//     order.delivery_address?.customer_email ??
-//     null;
-//   const customerPhone =
-//     order.contact_info?.mobile ?? order.delivery_address?.mobile ?? null;
-//   const customerName =
-//     order.contact_info?.name ??
-//     order.delivery_address?.name ??
-//     "Valued Customer";
-//   const orderId = order.orderId ?? order._id;
-
-//   const emailSubject = `Delivery Confirmation: ${orderId}`;
-//   const emailBody = `
-// Hi ${customerName},
-
-// Great news! Your order ${orderId} has been successfully delivered.
-
-// If you have any questions or concerns, simply reply to this email or contact support.
-
-// Thank you for shopping with us!
-// `.trim();
-
-//   if (customerEmail) {
-//     await sendEmailWithFallback({
-//       to: customerEmail,
-//       subject: emailSubject,
-//       text: emailBody,
-//       fromName: BRAND_NAME,
-//       fromEmail: ADMIN_EMAIL,
-//       replyTo: SUPPORT_EMAIL || undefined,
-//     });
-//   }
-
-//   if (customerPhone) {
-//     const whatsappBody = `Hi ${customerName}, your order ${orderId} has just been delivered. Thank you for shopping with us!`;
-//     await sendWhatsAppMessage({ to: customerPhone, body: whatsappBody });
-//   }
-// }
-
-
 
 import nodemailer from "nodemailer";
 import twilio from "twilio";
@@ -889,7 +416,17 @@ const STORE_URL = stripTrailingSlashLocal(
   process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://esmakeupstore.com"
 );
 const ADMIN_DASHBOARD_URL = `${STORE_URL}/dashboard`;
-const STORE_LOGO_URL = `${STORE_URL}/assets/logo-mark.png`;
+// Email images are fetched by the recipient's mail client over the public
+// internet, never from this server's own environment — a dev FRONTEND_URL
+// of http://localhost:3000 renders as a broken-image icon in every real
+// inbox. Assets embedded in emails always use the public production
+// domain, regardless of which FRONTEND_URL this process was started with.
+const PUBLIC_ASSET_BASE = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)/i.test(
+  STORE_URL
+)
+  ? "https://esmakeupstore.com"
+  : STORE_URL;
+const STORE_LOGO_URL = `${PUBLIC_ASSET_BASE}/assets/logo-mark.png`;
 
 function stripTrailingSlashLocal(value = "") {
   return value.toString().trim().replace(/\/+$/, "");
@@ -926,6 +463,71 @@ function renderReceiptBarcodeSvg(orderNumber) {
     .map((r) => `<rect x="${r.x}" width="${r.width}" height="34" fill="#2a2926"/>`)
     .join("");
   return `<svg viewBox="0 0 ${totalWidth} 34" preserveAspectRatio="none" role="presentation" style="display:block;width:100%;height:34px;margin-top:16px;">${bars}</svg>`;
+}
+
+// The component's torn-paper edge — `conic-gradient(... 90deg) 50%/9px 100%`
+// masks applied to the paper's top and bottom. Inline SVG is unreliable
+// across real inboxes (several major mail clients strip bare <svg>, or have
+// no mask/gradient support at all), so this is built the way bulletproof
+// email templates build any non-rectangular shape: one table row of
+// adjacent CSS border-triangles, which every client — including Outlook's
+// Word rendering engine — draws correctly because it's nothing more than
+// plain `border` CSS. `edge: "top"` points the teeth up (▲▲▲) into
+// whatever sits above the paper (the printer's slot); `"bottom"` points
+// them down (▼▼▼) into the page background below, so the paper reads as a
+// torn-off strip on both ends.
+function renderReceiptZigzagRow({ edge, widthPx = 320, tooth = 16, height = 11, color, behind }) {
+  const count = Math.round(widthPx / tooth);
+  const half = tooth / 2;
+  const border =
+    edge === "bottom"
+      ? `border-top:${height}px solid ${color};`
+      : `border-bottom:${height}px solid ${color};`;
+  const cells = Array.from({ length: count })
+    .map(
+      () =>
+        `<td style="width:${tooth}px;padding:0;font-size:0;line-height:0;"><div style="width:0;height:0;border-left:${half}px solid transparent;border-right:${half}px solid transparent;${border}">&nbsp;</div></td>`
+    )
+    .join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${behind}" style="table-layout:fixed;background:${behind};"><tr>${cells}</tr></table>`;
+}
+
+// A static stand-in for the on-site ReceiptPrinter's housing: the dark
+// green unit, its black "Total" display, and the slot the paper sits in.
+// Email has no JS, so none of the component's interactivity (the tip
+// picker, the Print/Tear-off button, the drag-to-tear gesture) can exist
+// here — there is nothing to click or drag in an inbox. This reproduces
+// only what a finished, already-printed receipt actually *looks like*
+// sitting in the printer: same colors, same rounded display, same slot.
+// Housed in the store's own brand pink (Tailwind pink-600/700/900 — the
+// same family as the logo mark and every pink-600 accent across the site:
+// Header, CardProduct, the success page's confirm button), not the
+// reference component's green — this is the store's printer, not Corner &
+// Fig's.
+function renderPrinterHousingHtml({ totalText, statusLabel = "Paid" }) {
+  return `
+<table role="presentation" width="320" cellpadding="0" cellspacing="0" border="0" align="center" bgcolor="#db2777" style="max-width:320px;margin:0 auto;background:linear-gradient(180deg,#f472b6,#db2777 46%,#831843);border-radius:22px 22px 0 0;">
+  <tr>
+    <td style="padding:16px 16px 18px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#3d0d23" style="background:#3d0d23;border-radius:14px;">
+        <tr>
+          <td style="padding:12px 16px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+              <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                <p style="margin:0;font-size:11px;color:#f9a8d4;">Total</p>
+                <p style="margin:2px 0 0;font-size:22px;font-weight:700;letter-spacing:-0.02em;color:#fce7f3;font-family:'Courier New',Courier,monospace;">${escapeHtml(totalText)}</p>
+              </td>
+              <td align="right" valign="top" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:#f9a8d4;white-space:nowrap;">
+                <span style="color:#4ade80;">&#9679;</span>&nbsp;${escapeHtml(statusLabel)}
+              </td>
+            </tr></table>
+          </td>
+        </tr>
+      </table>
+      <div style="margin-top:14px;height:10px;border-radius:6px;background:#2a0917;">&nbsp;</div>
+    </td>
+  </tr>
+</table>`;
 }
 
 // The component's dashed `my-3 border-t border-dashed border-[#2a2926]/35`
@@ -1003,11 +605,18 @@ function renderPaperReceiptHtml({
   // fallback color invented — just that gradient, same as the component.
   const PAPER_GRADIENT = "linear-gradient(180deg,#f3eee2,#fffdf8 40%,#f7f3e8)";
 
+  const PAPER_BOTTOM = "#f7f3e8";
+  const PAGE_BG = "#f2ede4";
+
   const body = `
-<div class="receipt-bg" style="background:#f2ede4;padding:32px 12px;" bgcolor="#f2ede4">
-  <table role="presentation" width="320" cellpadding="0" cellspacing="0" border="0" align="center" bgcolor="#f3eee2" class="receipt-card" style="max-width:320px;margin:0 auto;background:${PAPER_GRADIENT};border-radius:2px;box-shadow:0 1px 1px rgba(40,30,10,0.2),0 16px 16px rgba(40,30,10,0.2);">
+<div class="receipt-bg" style="background:${PAGE_BG};padding:32px 12px;" bgcolor="${PAGE_BG}">
+  ${renderPrinterHousingHtml({
+    totalText: formatMoneyHtml(subtotal + tax, currency),
+    statusLabel: letterhead ? "New sale" : "Paid",
+  })}
+  <table role="presentation" width="320" cellpadding="0" cellspacing="0" border="0" align="center" class="receipt-card" style="max-width:320px;margin:0 auto;">
     <tr>
-      <td class="receipt-paper" bgcolor="#f3eee2" style="padding:28px 20px 32px;font-family:'Courier New',Courier,monospace;font-size:12px;line-height:19px;color:#2a2926;background:${PAPER_GRADIENT};">
+      <td class="receipt-paper" bgcolor="#f3eee2" style="padding:20px 20px 24px;font-family:'Courier New',Courier,monospace;font-size:12px;line-height:19px;color:#2a2926;background:${PAPER_GRADIENT};filter:drop-shadow(0 1px 1px rgba(40,30,10,0.2)) drop-shadow(0 16px 16px rgba(40,30,10,0.2));">
         ${
           logoUrl
             ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 0 8px;"><tr><td align="center">
@@ -1059,6 +668,7 @@ function renderPaperReceiptHtml({
         }
       </td>
     </tr>
+    <tr><td style="padding:0;">${renderReceiptZigzagRow({ edge: "bottom", color: PAPER_BOTTOM, behind: PAGE_BG })}</td></tr>
   </table>
 </div>`;
 
