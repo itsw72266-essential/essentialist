@@ -225,6 +225,7 @@ const Login = () => {
             <p className="text-black">{t("auth.signInSubtitle")}</p>
           </div>
 
+          {/* Google sign-in disabled for now — re-enable once implemented.
           <div className="relative w-full mb-2">
             {lastAuthMethod === AUTH_PROVIDER.GOOGLE && (
               <span className="pointer-events-none absolute -top-2 right-3 z-10 rounded-full border border-zinc-600 bg-zinc-950 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
@@ -251,6 +252,7 @@ const Login = () => {
               </span>
             </div>
           </div>
+          */}
 
           <form className="space-y-7" onSubmit={handleSubmit} autoComplete="on">
             <div>
