@@ -14,6 +14,7 @@ import { IoClose } from "react-icons/io5";
 import { useForm } from "react-hook-form";
 import { persistReceiptSnapshot } from "../../utils/persistReceiptSnapshot";
 import { useGlobalContext } from "@/providers/ReactQueryProvider";
+import { CAMEROON_REGIONS, getCitiesForRegion } from "@/lib/cameroonLocations";
 
 const randomUUID = () => {
   if (typeof crypto !== "undefined" && crypto?.randomUUID) {
@@ -38,14 +39,17 @@ const buildSuccessUrl = (orderId, token, text) => {
   return url;
 };
 
+// Store only ships within Cameroon, which has no postal/zip code system for
+// most addresses — country is fixed below rather than asked for, and
+// pincode is never collected as an input.
+const DELIVERY_COUNTRY = "Cameroon";
+
 const emptyFormValues = {
   name: "",
   email: "",
   addressline: "",
   city: "",
   state: "",
-  pincode: "",
-  country: "",
   mobile: "",
 };
 
@@ -56,9 +60,6 @@ const mapAddressToForm = (address) => ({
     address?.address_line ?? address?.addressLine ?? address?.street ?? "",
   city: address?.city ?? "",
   state: address?.state ?? "",
-  pincode:
-    address?.pincode ?? address?.postalCode ?? address?.zip ?? address?.pinCode ?? "",
-  country: address?.country ?? "",
   mobile: address?.mobile ?? address?.phone ?? "",
 });
 
@@ -81,8 +82,11 @@ const CheckoutPage = () => {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm({ defaultValues: emptyFormValues });
+  const selectedRegion = watch("state");
+  const cityOptions = getCitiesForRegion(selectedRegion);
   const [isAddressLoaded, setIsAddressLoaded] = useState(false);
   const user = useSelector((state) => state?.user);
   const isAuthenticated = !!user?.email;
@@ -220,8 +224,7 @@ const CheckoutPage = () => {
       address_line: formData.addressline?.trim(),
       city: formData.city?.trim(),
       state: formData.state?.trim(),
-      pincode: formData.pincode?.trim(),
-      country: formData.country?.trim(),
+      country: DELIVERY_COUNTRY,
       mobile: formData.mobile?.trim(),
     };
 
@@ -638,6 +641,63 @@ const CheckoutPage = () => {
     </div>
   );
 
+  const renderRegionField = () => (
+    <div className="grid gap-1">
+      <label htmlFor="state" className="font-medium text-sm">
+        {t("checkout.stateRegion")}
+        <span className="text-red-500">*</span>
+      </label>
+      <select
+        id="state"
+        className={`border ${
+          errors.state ? "border-red-500 bg-red-50" : "bg-blue-50"
+        } p-2 rounded border-gray-400 focus:outline-none focus:ring-2`}
+        {...register("state", {
+          required: `${t("checkout.stateRegion")}: ${t("common.required")}`,
+        })}
+      >
+        <option value="">{t("checkout.selectRegion")}</option>
+        {CAMEROON_REGIONS.map((region) => (
+          <option key={region.isoCode} value={region.name}>
+            {region.name}
+          </option>
+        ))}
+      </select>
+      {errors.state && (
+        <p className="text-red-500 text-xs mt-1">{errors.state.message}</p>
+      )}
+    </div>
+  );
+
+  const renderCityField = () => (
+    <div className="grid gap-1">
+      <label htmlFor="city" className="font-medium text-sm">
+        {t("checkout.city")}
+        <span className="text-red-500">*</span>
+      </label>
+      <input
+        type="text"
+        id="city"
+        list="checkout-city-options"
+        placeholder="e.g. Douala"
+        className={`border ${
+          errors.city ? "border-red-500 bg-red-50" : "bg-blue-50"
+        } p-2 rounded border-gray-400 focus:outline-none focus:ring-2`}
+        {...register("city", {
+          required: `${t("checkout.city")}: ${t("common.required")}`,
+        })}
+      />
+      <datalist id="checkout-city-options">
+        {cityOptions.map((city) => (
+          <option key={city} value={city} />
+        ))}
+      </datalist>
+      {errors.city && (
+        <p className="text-red-500 text-xs mt-1">{errors.city.message}</p>
+      )}
+    </div>
+  );
+
   const renderGuestLoginButton = () => {
     if (isAuthenticated) return null;
     return (
@@ -801,12 +861,8 @@ const CheckoutPage = () => {
                   </div>
                   {renderFormField("addressline", t("checkout.addressLine"))}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {renderFormField("city", t("checkout.city"))}
-                    {renderFormField("state", t("checkout.stateRegion"))}
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {renderFormField("pincode", t("checkout.postalCode"))}
-                    {renderFormField("country", t("checkout.country"))}
+                    {renderRegionField()}
+                    {renderCityField()}
                   </div>
                   {renderFormField("mobile", t("checkout.mobileNumber"))}
                   <button
@@ -916,9 +972,6 @@ const CheckoutPage = () => {
                             <p className="text-sm text-gray-700">
                               {address.city}, {address.state}
                             </p>
-                            <p className="text-sm text-gray-700">
-                              {address.country} - {address.pincode}
-                            </p>
                             <p className="text-sm font-medium mt-1 text-gray-800">
                               {address.mobile}
                             </p>
@@ -949,9 +1002,6 @@ const CheckoutPage = () => {
                     </p>
                     <p className="text-sm text-gray-700">
                       {guestAddress.city}, {guestAddress.state}
-                    </p>
-                    <p className="text-sm text-gray-700">
-                      {guestAddress.country} - {guestAddress.pincode}
                     </p>
                     <p className="text-sm font-medium mt-1 text-gray-800">
                       {guestAddress.mobile}

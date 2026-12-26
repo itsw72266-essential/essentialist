@@ -22,11 +22,15 @@ const addressSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    // Kept for backward compatibility with addresses saved before the store
+    // narrowed to Cameroon-only delivery (no postal/zip code system there);
+    // no longer collected from any form.
     pincode: {
       type: String,
     },
     country: {
       type: String,
+      default: "Cameroon",
     },
     mobile: {
       type: Number,

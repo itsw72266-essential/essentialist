@@ -8,10 +8,13 @@ import toast from 'react-hot-toast'
 import AxiosToastError from '@/lib/axiosToastError'
 import { IoClose } from "react-icons/io5";
 import { useGlobalContext } from '@/providers/ReactQueryProvider'
+import { CAMEROON_REGIONS, getCitiesForRegion } from '@/lib/cameroonLocations'
 
 const AddAddress = ({close}) => {
-    const { register, handleSubmit, reset } = useForm()
+    const { register, handleSubmit, reset, watch } = useForm()
     const { fetchAddress } = useGlobalContext()
+    const selectedRegion = watch("state")
+    const cityOptions = getCitiesForRegion(selectedRegion)
 
     const onSubmit = async(data)=>{
         console.log("data",data)
@@ -25,8 +28,10 @@ const AddAddress = ({close}) => {
                     address_line :data.addressline,
                     city : data.city,
                     state : data.state,
-                    country : data.country,
-                    pincode : data.pincode,
+                    // Store only ships within Cameroon, which has no postal/zip
+                    // code system for most addresses — country is fixed and
+                    // pincode is never collected.
+                    country : "Cameroon",
                     mobile : data.mobile
                 }
             })
@@ -85,46 +90,36 @@ const AddAddress = ({close}) => {
                 
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
                     <div className='grid gap-1'>
-                        <label htmlFor='city' className='font-medium'>City:</label>
+                        <label htmlFor='state' className='font-medium'>Region:</label>
+                        <select
+                            id='state'
+                            className='border bg-blue-100 p-2 rounded'
+                            {...register("state",{required : true})}
+                        >
+                            <option value=''>Select a region</option>
+                            {CAMEROON_REGIONS.map((region) => (
+                                <option key={region.isoCode} value={region.name}>{region.name}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className='grid gap-1'>
+                        <label htmlFor='city' className='font-medium'>City/Town:</label>
                         <input
                             type='text'
-                            id='city' 
+                            id='city'
+                            list='add-address-city-options'
+                            placeholder='e.g. Douala'
                             className='border bg-blue-100 p-2 rounded'
                             {...register("city",{required : true})}
                         />
-                    </div>
-                    <div className='grid gap-1'>
-                        <label htmlFor='state' className='font-medium'>State/Region:</label>
-                        <input
-                            type='text'
-                            id='state' 
-                            className='border bg-blue-100 p-2 rounded'
-                            {...register("state",{required : true})}
-                        />
+                        <datalist id='add-address-city-options'>
+                            {cityOptions.map((city) => (
+                                <option key={city} value={city} />
+                            ))}
+                        </datalist>
                     </div>
                 </div>
-                
-                <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
-                    <div className='grid gap-1'>
-                        <label htmlFor='pincode' className='font-medium'>Pincode:</label>
-                        <input
-                            type='text'
-                            id='pincode' 
-                            className='border bg-blue-100 p-2 rounded'
-                            {...register("pincode",{required : true})}
-                        />
-                    </div>
-                    <div className='grid gap-1'>
-                        <label htmlFor='country' className='font-medium'>Country:</label>
-                        <input
-                            type='text'
-                            id='country' 
-                            className='border bg-blue-100 p-2 rounded'
-                            {...register("country",{required : true})}
-                        />
-                    </div>
-                </div>
-                
+
                 <div className='grid gap-1'>
                     <label htmlFor='mobile' className='font-medium'>Mobile No.:</label>
                     <input

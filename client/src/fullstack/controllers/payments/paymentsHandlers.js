@@ -704,20 +704,12 @@ async function handlePaymentRequest(req, res, channel, customerType) {
       .lean();
     const updatedOrderWithProof = await ensureIntegrityProof(updatedOrder);
 
-    const alreadyNotified =
-      Boolean(updatedOrderWithProof.metadata?.notifications?.orderEmailSentAt);
-
-    if (!alreadyNotified) {
-      await OrderModel.updateOne(
-        { _id: updatedOrderWithProof._id },
-        { $set: { "metadata.notifications.orderEmailSentAt": new Date() } }
-      );
-
-      runInBackground("payunit-init-notify", async () => {
-        await sendOrderNotificationToAdmin([updatedOrderWithProof]);
-        await sendOrderNotificationToCustomer(updatedOrderWithProof);
-      });
-    }
+    // No order/payment-confirmation email here: at this point the order is
+    // still PENDING — the customer has only just been prompted on their
+    // phone to approve the MoMo charge, nothing has been confirmed by
+    // Payunit yet. The one and only place those emails go out is
+    // notifyPayunitSuccessIfNeeded, once the webhook or the order-status
+    // poll observes an actual success from Payunit's API.
 
     return res.json({
       payment_url: payment.transaction_url,
